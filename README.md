@@ -7,7 +7,7 @@
 
 **Learn how a small drone is controlled by flying one in simulation and pausing to look at what happened.**
 
-DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in your browser, then scrub the timeline to replay its altitude and path. Open the desktop lab to see how a PID controller removes a steady error. A separate lab uses a farming scenario to show the trade-off between payload, budget and flight time.
+DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in your browser, then scrub the timeline to replay its altitude and path. Open the desktop lab to see how a PID controller removes a steady-state error. A separate lab uses a farming scenario to show the trade-off between payload, budget and flight time.
 
 - **Nothing to install for the browser labs.** Download, unzip and open an HTML file. No server, no account, no network.
 - **Results are simulations, not measurements.** Built-in parameters are teaching assumptions and have not been calibrated against real hardware. Some desktop pages can load public propeller test tables or your own data for comparison.
@@ -30,9 +30,9 @@ It is not flight-controller firmware and does not give guidance for real flights
 | Lab | Open locally | Try this first |
 |---|---|---|
 | [3D flight and replay](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html` | Desktop Chrome or Edge with WebGL 2. Press E to climb, W to move forward, Space to pause, then drag the timeline. |
-| [Farm cost estimator](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | Pick the default baseline, change the test payload and watch the estimated hover time. |
-| [Interactive control lab](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | Install it as shown below, open the closed-loop page and compare the response before and after a disturbance. |
-| [Single-axis PID](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | Read the [illustrated tutorial](Palm-Quad/simulation/single_axis/pid-tutorial.md), then rerun the script to regenerate the plots. |
+| [Farm cost estimator](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | Pick the default baseline (默认基准), change the test payload (试算载荷) and watch the estimated hover time. |
+| [Desktop control lab](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | Install it [as shown below](#desktop), open the closed-loop page (闭环实验) and compare the response before and after a disturbance. |
+| [Single-axis PID](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | Read the [illustrated tutorial](Palm-Quad/simulation/single_axis/pid-tutorial.md). To rerun the script, first install the Python environment [as shown below](#desktop). |
 
 ## What you can learn
 
@@ -47,7 +47,7 @@ It is not flight-controller firmware and does not give guidance for real flights
 | Payload, battery, budget and flight time | Farm cost estimator |
 
 <a id="desktop"></a>
-## Desktop lab (Windows, Python 3.13)
+## Desktop control lab (Windows, Python 3.13)
 
 Open PowerShell in the extracted repository root. The first install needs internet access.
 
@@ -93,13 +93,13 @@ npm test
 ## Repository layout
 
 ```text
-AgriDrone/lab/                 Farm cost estimator (single HTML file)
-Palm-Quad/simulation/flight/   3D browser flight lab (Three.js + cannon-es)
-Palm-Quad/simulation/lab/      PySide6 desktop control lab and its tests
+AgriDrone/lab/                     Farm cost estimator (single HTML file)
+Palm-Quad/simulation/flight/       3D browser flight lab (Three.js + cannon-es)
+Palm-Quad/simulation/lab/          PySide6 desktop control lab and its tests
 Palm-Quad/simulation/single_axis/  Single-axis PID model, experiments and results
-Palm-Quad/attitude_bench/      Synthetic attitude data and a CSV tool
-tools/run_checks.py            Python checks used by CI
-tools/privacy_scan.py          Pre-push check for personal data
+Palm-Quad/attitude_bench/          Synthetic attitude data and a CSV tool
+tools/run_checks.py                Python checks used by CI
+tools/privacy_scan.py              Pre-push check for personal data
 ```
 
 ## Contributing

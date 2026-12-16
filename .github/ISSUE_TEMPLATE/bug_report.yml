@@ -46,9 +46,14 @@ body:
   - type: textarea
     id: logs
     attributes:
-      label: Logs or screenshots / 日志或截图
-      description: Optional. Paste text, not screenshots of text. / 可选。日志请贴文字。
+      label: Logs / 日志
+      description: Optional. Paste error text here. / 可选。请粘贴错误文字。
       render: text
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / 截图
+      description: Optional. Drag images here. Hide personal paths first. / 可选。拖入图片，先遮住个人路径。
   - type: checkboxes
     id: privacy
     attributes:

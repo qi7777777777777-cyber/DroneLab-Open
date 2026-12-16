@@ -14,7 +14,7 @@
 
 - [ ] `python tools/privacy_scan.py --range origin/main..HEAD` reports 0 findings / 隐私扫描 0 命中
 - [ ] `python tools/run_checks.py` from the repository root, with the `Palm-Quad/.venv` interpreter / 在仓库根目录用 `Palm-Quad/.venv` 的解释器运行
-- [ ] `npm run build && node test_physics.mjs && npm test` in `Palm-Quad/simulation/flight` (if flight files changed)
+- [ ] `npm run build`, `node test_physics.mjs` and `npm test` in `Palm-Quad/simulation/flight`, if flight files changed / 改动飞行模块时在该目录运行这三条
 - [ ] Not applicable or could not run (explain below) / 不适用或无法运行（请说明）
 
 ## Checklist / 自查

@@ -31,8 +31,8 @@ DroneLab 是一组离线教学实验。在浏览器里驾驶四轴穿过门框�
 |---|---|---|
 | [三维飞行与回放](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html` | 桌面 Chrome 或 Edge，启用 WebGL 2。按 E 上升，W 前进，空格暂停，拖动时间轴回放。 |
 | [农业场景估算](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | 选择「默认基准」，改变试算载荷，观察预计悬停时间。 |
-| [交互控制实验室](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | 按下方步骤安装，打开「闭环实验」，对比扰动前后的响应。 |
-| [单轴 PID 实验](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | 先看[图解教程](Palm-Quad/simulation/single_axis/pid-tutorial.md)，再运行脚本重新生成曲线。 |
+| [桌面控制实验室](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | [按下方步骤安装](#desktop)，打开「闭环实验」，对比扰动前后的响应。 |
+| [单轴 PID 实验](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | 先看[图解教程](Palm-Quad/simulation/single_axis/pid-tutorial.md)。要重新运行脚本，先[按下方步骤](#desktop)装好 Python 环境。 |
 
 ## 能学到什么
 
@@ -47,7 +47,7 @@ DroneLab 是一组离线教学实验。在浏览器里驾驶四轴穿过门框�
 | 载荷、电池、预算和续航 | 农业场景估算 |
 
 <a id="desktop"></a>
-## 桌面版（Windows · Python 3.13）
+## 桌面控制实验室（Windows · Python 3.13）
 
 在解压后的仓库根目录打开 PowerShell。首次安装依赖需要联网。
 
@@ -93,18 +93,18 @@ npm test
 ## 目录结构
 
 ```text
-AgriDrone/lab/                 农业场景估算（单个 HTML 文件）
-Palm-Quad/simulation/flight/   浏览器三维飞行实验（Three.js + cannon-es）
-Palm-Quad/simulation/lab/      PySide6 桌面控制实验室及测试
+AgriDrone/lab/                     农业场景估算（单个 HTML 文件）
+Palm-Quad/simulation/flight/       浏览器三维飞行实验（Three.js + cannon-es）
+Palm-Quad/simulation/lab/          PySide6 桌面控制实验室及测试
 Palm-Quad/simulation/single_axis/  单轴 PID 模型、实验和结果
-Palm-Quad/attitude_bench/      合成姿态数据和 CSV 工具
-tools/run_checks.py            CI 使用的 Python 检查
-tools/privacy_scan.py          推送前的个人信息检查
+Palm-Quad/attitude_bench/          合成姿态数据和 CSV 工具
+tools/run_checks.py                CI 使用的 Python 检查
+tools/privacy_scan.py              推送前的个人信息检查
 ```
 
 ## 参与贡献
 
-欢迎报告问题、翻译、补充实验或改进讲解。提 PR 前请先读 [CONTRIBUTING.md](CONTRIBUTING.md)。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+欢迎报告问题、翻译、补充实验或改进讲解。提 PR 前请先读 [CONTRIBUTING.md](CONTRIBUTING.md#简体中文)。安全问题请按 [SECURITY.md](SECURITY.md#简体中文) 私下报告。
 
 反馈问题时请附上操作系统、浏览器或 Python 版本、复现步骤和预期结果，并先删掉个人路径和真实位置记录。
 

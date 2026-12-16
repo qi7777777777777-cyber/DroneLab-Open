@@ -11,7 +11,7 @@ Thank you for helping. DroneLab is a teaching project, so clear explanations mat
 - **Translate** UI text or tutorials. The labs are written in Chinese, and English versions are very welcome.
 - **Improve explanations** in the tutorials, or add a test for behavior that is not covered yet.
 
-For questions, open an issue with the `question` label. For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+For questions, open a blank issue. The maintainer will label it. For security problems, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 ## Scope
 
@@ -36,7 +36,10 @@ Before you open a pull request, run these from the repository root and make sure
 python tools/privacy_scan.py --range origin/main..HEAD
 Palm-Quad/.venv/bin/python tools/run_checks.py
 cd Palm-Quad/simulation/flight
-npm ci --ignore-scripts && npm run build && node test_physics.mjs && npm test
+npm ci --ignore-scripts
+npm run build
+node test_physics.mjs
+npm test
 ```
 
 Notes:
@@ -77,14 +80,18 @@ AI coding assistants should read [AGENTS.md](AGENTS.md).
 
 感谢参与！DroneLab 是教学项目，讲解清楚和代码正确同样重要。
 
-**可以帮忙的方向**：用[问题模板](https://github.com/qi7777777777777-cyber/DroneLab-Open/issues/new?template=bug_report.yml)报告错误；用[建议模板](https://github.com/qi7777777777777-cyber/DroneLab-Open/issues/new?template=feature_request.yml)提出新实验；翻译界面或教程；改进讲解或补充测试。安全问题请按 [SECURITY.md](SECURITY.md) 私下报告。
+**可以帮忙的方向**：用[问题模板](https://github.com/qi7777777777777-cyber/DroneLab-Open/issues/new?template=bug_report.yml)报告错误；用[建议模板](https://github.com/qi7777777777777-cyber/DroneLab-Open/issues/new?template=feature_request.yml)提出新实验；翻译界面或教程；改进讲解或补充测试。有疑问直接开一个空白 issue，维护者会加标签。安全问题请按 [SECURITY.md](SECURITY.md#简体中文) 私下报告。
 
 **范围**：欢迎仿真、可视化、控制原理教学、测试、文档和翻译。不接收飞控固件、真实飞行或植保作业指导，也不接收把仿真数值当作实测的内容。
 
-**提交前**：按上方英文部分的命令运行隐私扫描、`tools/run_checks.py` 和飞行模块测试，全部通过后再提 PR。`run_checks.py` 会跳过 8 个需要求解器数据的测试（数据不随仓库分发），CI 也一样；如果你改了这些测试覆盖的代码，请在 PR 里说明。部分 `verify_*.py` 会重新生成截图，构建会改写 `NOTICE.txt` 的换行符，请用 `git status` 检查，不要提交无关改动。改了参与打包的飞行模块源码（`app.js`、`physics.js`、`world.js`、`telemetry.js`）时，要一起提交重新构建的 `flight.bundle.js`；`style.css` 单独加载，不需要重建。
+**提交前**：按[上方命令](#development-setup)运行隐私扫描、`tools/run_checks.py` 和飞行模块测试，全部通过后再提 PR。`run_checks.py` 会跳过 8 个需要求解器数据的测试（数据不随仓库分发），CI 也一样；如果你改了这些测试覆盖的代码，请在 PR 里说明。部分 `verify_*.py` 会重新生成截图，构建会改写 `NOTICE.txt` 的换行符，请用 `git status` 检查，不要提交无关改动。改了参与打包的飞行模块源码（`app.js`、`physics.js`、`world.js`、`telemetry.js`）时，要一起提交重新构建的 `flight.bundle.js`；`style.css` 单独加载，不需要重建。
 
 **PR 要求**：一个 PR 只做一件事；行为变化要配测试；界面可见的改动要更新对应说明；改了 `README.md` 也要同步 `README.zh-CN.md`，或在 PR 里注明还缺翻译。提交信息使用 Conventional Commits 格式。
+
+**第三方代码和素材**：新增依赖或素材的许可必须与 MIT 兼容，并在旁边记录来源、版本和许可，参考现有的 [Bitcraze 网格来源记录](Palm-Quad/simulation/lab/assets/parts_3d/README.md)。不接收 GPL 代码。
 
 **隐私**：仓库是公开的。提交前删掉个人路径、邮箱、真实位置和飞行记录。建议使用 GitHub noreply 邮箱提交。
 
 **合并方式**：维护者在私有主仓库开发，本仓库由它单向发布。PR 在本仓库审核合并，维护者再从中挑选有价值的改动人工移植回主仓库，以便后续版本保留。你的作者信息保留在本仓库的历史中。贡献即表示同意以 [MIT 许可证](LICENSE)授权。
+
+使用 AI 编程助手时，请让它先读 [AGENTS.md](AGENTS.md)。
