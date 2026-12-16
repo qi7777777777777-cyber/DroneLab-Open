@@ -44,7 +44,7 @@ class ScanTest(unittest.TestCase):
     def write(self, name: str, text: str) -> None:
         path = self.repo / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("w", encoding="utf-8", newline="\n") as fh:  # newline= in write_text needs 3.10
+        with path.open("w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
 
     def commit(self, message: str, *, email: str = NOREPLY) -> None:

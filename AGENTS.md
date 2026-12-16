@@ -37,7 +37,7 @@ These rules apply to every change, comment and commit.
 
 ## 3. Build and test
 
-Use Python 3.13 and Node.js 24. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the privacy checks, the core Python checks on Ubuntu and Windows, and the browser lab checks on Ubuntu. The `--with-solvers` and `--with-gpu` runs below are local only. Call the virtual-environment interpreter explicitly for lab checks; do not rely on an activated shell. The privacy tools need only the standard library, so any Python 3.9+ works for them.
+Use Python 3.13 and Node.js 24. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs the privacy checks, the core Python checks on Ubuntu and Windows, and the browser lab checks on Ubuntu. The `--with-solvers` and `--with-gpu` runs below are local only. Call the virtual-environment interpreter explicitly for lab checks; do not rely on an activated shell. The privacy tools need only the standard library, so any Python 3.10+ works for them (CI tests 3.10 and 3.13).
 
 ```bash
 # Privacy (repository root)

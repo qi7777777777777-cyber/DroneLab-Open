@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Scan the repository for personal data before it is pushed.
 
-Run from the repository root (any Python 3.9+, standard library only):
+Run from the repository root (any Python 3.10+, standard library only):
 
     python tools/privacy_scan.py                          # tracked files in the working tree
     python tools/privacy_scan.py --staged                 # also the staged file versions
