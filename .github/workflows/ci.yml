@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Scanner regression tests
+        run: python tools/test_privacy_scan.py
       - name: Scan files and new commits
         # Output lists file, line and category only, never the matched value.
         env:

@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
 """Scan the repository for personal data before it is pushed.
 
-Run from the repository root:
+Run from the repository root (any Python 3.9+, standard library only):
 
-    python tools/privacy_scan.py                         # tracked files in the working tree
-    python tools/privacy_scan.py --staged                # also the staged versions
+    python tools/privacy_scan.py                          # tracked files in the working tree
+    python tools/privacy_scan.py --staged                 # also the staged file versions
     python tools/privacy_scan.py --range origin/main..HEAD
-        # also every line added by each commit in the range, the commit
-        # messages and the author/committer e-mails
+        # also, for every commit in the range: each added or changed file as
+        # stored in that commit, the commit message and the author/committer e-mails
+    python tools/privacy_scan.py --list-skipped           # list files skipped as binary
 
-Findings print file, line and category only. Matched values are never
-printed, so the output is safe to show in public CI logs.
+Findings print a location and a category only. Matched values are never
+printed, and a file name that itself matches a rule is replaced by a short
+hash, so the output is safe for public CI logs.
 Exit code 0 means no finding, 1 means at least one finding.
 
 The patterns are deliberately generic: this file is public, so it must not
 contain any real personal string it is meant to catch. A zero result is
 supporting evidence, not proof. Review diffs by hand as well.
+Regression tests: python tools/test_privacy_scan.py
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import re
 import subprocess
 import sys
@@ -31,12 +35,12 @@ PATTERNS = {
         r"gh[pousr]_\w{24,}|github_pat_\w+|sk-[\w-]{20,}|AKIA[A-Z0-9]{16}|AIza[\w-]{30,}"
         r"|BEGIN [A-Z ]*PRIVATE KEY|xox[baprs]-\w+|https?://[^/\s:@]+:[^/\s@]+@"
     ),
-    # Any absolute Windows path, except documentation placeholders such as C:\Users\<you>.
-    "windows_path": re.compile(r"(?<![\w/])[a-z]:[\\/]+(?![\\/]|<)[^\s\\/<>\"'`|*?]+", re.I),
+    # Any absolute Windows path (also inside file:/// URIs), except placeholders such as C:\Users\<you>.
+    "windows_path": re.compile(r"(?<!\w)[a-z]:[\\/]+(?![\\/]|<)[^\s\\/<>\"'`|*?]+", re.I),
     "unix_home": re.compile(r"(?<![\w.])/(?:home|users|root)/(?!<)[\w.-]+", re.I),
-    "phone_or_id": re.compile(r"(?<![\d.])1[3-9]\d{9}(?![\d.])|(?<![\d.])\d{17}[\dX](?![\d.])", re.I),
+    "phone_or_id": re.compile(r"(?<![\d.])1[3-9]\d{9}(?!\.?\d)|(?<![\d.])\d{17}[\dX](?!\.?\d)", re.I),
     "private_ip": re.compile(
-        rf"(?<![\d.])(?:192\.168|10\.{OCTET}|172\.(?:1[6-9]|2\d|3[01]))\.{OCTET}\.{OCTET}(?![\d.])"
+        rf"(?<![\d.])(?:192\.168|10\.{OCTET}|172\.(?:1[6-9]|2\d|3[01]))\.{OCTET}\.{OCTET}(?!\.?\d)"
     ),
 }
 
@@ -51,113 +55,138 @@ EMAIL_ALLOWED_VALUES = re.compile(
     re.I,
 )
 NOREPLY = re.compile(r"@users\.noreply\.github\.com$|^noreply@github\.com$", re.I)
-BINARY_EXT = (".png", ".jpg", ".jpeg", ".gif", ".mesh", ".stl", ".dae", ".ico", ".zip", ".h5", ".pdf")
+BINARY_EXT = (".png", ".jpg", ".jpeg", ".gif", ".mesh", ".stl", ".ico", ".zip", ".h5", ".pdf")
+
+
+class Report:
+    def __init__(self) -> None:
+        self.findings: list[str] = []
+        self.warnings: list[str] = []
+        self.skipped: set[str] = set()
+        self.undecodable: set[str] = set()
+        self.scanned = 0
+
+
+def git_bytes(*args: str) -> bytes:
+    return subprocess.run(["git", "-c", "core.quotepath=false", *args], check=True, capture_output=True).stdout
 
 
 def git(*args: str) -> str:
-    out = subprocess.run(["git", "-c", "core.quotepath=false", *args], check=True, capture_output=True)
-    return out.stdout.decode("utf-8", errors="replace")
+    return git_bytes(*args).decode("utf-8", errors="replace")
 
 
-def scan_text(label: str, path: str, lines) -> list[str]:
-    findings = []
-    for no, line in lines:
-        for kind, pattern in PATTERNS.items():
-            for match in pattern.finditer(line):
-                if kind == "email" and (
-                    EMAIL_ALLOWED_VALUES.search(match.group(0)) or EMAIL_ALLOWED_FILES.search(path)
-                ):
-                    continue
-                if kind.endswith(("_path", "_home")) and re.match(r"[\\/]+<", line[match.end():]):
-                    continue  # documentation placeholder such as C:\Users\<you>\...
-                findings.append(f"{label}{path}:{no}: {kind}")
-                break
-    return findings
+def hits(text: str, path: str):
+    """Yield the categories that match one line of text."""
+    for kind, pattern in PATTERNS.items():
+        for match in pattern.finditer(text):
+            if kind == "email" and (EMAIL_ALLOWED_VALUES.search(match.group(0)) or EMAIL_ALLOWED_FILES.search(path)):
+                continue
+            if kind.endswith(("_path", "_home")) and re.match(r"[\\/]+<", text[match.end():]):
+                continue  # documentation placeholder such as C:\Users\<you>\...
+            yield kind
+            break
 
 
-def is_binary(path: str) -> bool:
-    return path.lower().endswith(BINARY_EXT)
+def shown(path: str) -> str:
+    """Return the path for output, or a short hash if the path itself is sensitive."""
+    if any(True for _ in hits(path, "")):
+        return "[path " + hashlib.sha256(path.encode()).hexdigest()[:10] + "]"
+    return path
 
 
-def scan_worktree(unscanned: list[str]) -> list[str]:
-    findings = []
+def scan_blob(report: Report, label: str, path: str, data: bytes) -> None:
+    for kind in hits(path, ""):
+        report.findings.append(f"{label}{shown(path)}: file name: {kind}")
+    if path.lower().endswith(BINARY_EXT):
+        report.skipped.add(path)
+        return
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        report.undecodable.add(path)
+        return
+    report.scanned += 1
+    for no, line in enumerate(text.splitlines(), 1):
+        for kind in hits(line, path):
+            report.findings.append(f"{label}{shown(path)}:{no}: {kind}")
+
+
+def scan_worktree(report: Report) -> None:
     for path in filter(None, git("ls-files", "-z").split("\0")):
-        if is_binary(path):
-            continue
         try:
-            with open(path, encoding="utf-8") as fh:
-                text = fh.read()
-        except UnicodeDecodeError:
-            unscanned.append(path)
+            with open(path, "rb") as fh:
+                data = fh.read()
+        except (FileNotFoundError, IsADirectoryError):
             continue
-        except FileNotFoundError:
-            continue
-        findings += scan_text("", path, enumerate(text.splitlines(), 1))
-    return findings
+        scan_blob(report, "", path, data)
 
 
-def scan_staged() -> list[str]:
-    findings = []
-    for path in filter(None, git("diff", "--cached", "--name-only", "--diff-filter=AM", "-z").split("\0")):
-        if is_binary(path):
-            continue
-        text = git("show", f":{path}")
-        findings += scan_text("staged ", path, enumerate(text.splitlines(), 1))
-    return findings
+def changed_paths(*diff_args: str) -> list[str]:
+    # --no-renames reports renames and copies as plain additions, so nothing is missed.
+    out = git("diff", "--name-only", "--no-renames", "--diff-filter=ACMRT", "-z", *diff_args)
+    return [p for p in out.split("\0") if p]
 
 
-def scan_range(rev_range: str, warnings: list[str] | None = None) -> list[str]:
-    findings = []
-    email_out = findings if warnings is None else warnings
+def scan_staged(report: Report) -> None:
+    for path in changed_paths("--cached"):
+        scan_blob(report, "staged ", path, git_bytes("show", f":{path}"))
+
+
+def scan_range(report: Report, rev_range: str, emails: str) -> None:
+    email_out = report.findings if emails == "strict" else report.warnings
     for sha in git("rev-list", "--reverse", rev_range).split():
         short = sha[:10]
-        meta = git("show", "-s", "--format=%ae%x00%ce%x00%B", sha).split("\0", 2)
-        author, committer, message = meta[0], meta[1], meta[2]
+        author, committer, message = git("show", "-s", "--format=%ae%x00%ce%x00%B", sha).split("\0", 2)
         if not NOREPLY.search(committer):
             email_out.append(f"commit {short}: committer e-mail is not a GitHub noreply address")
         if not NOREPLY.search(author):
             email_out.append(f"commit {short}: author e-mail is not a GitHub noreply address")
-        findings += scan_text(f"commit {short} ", "message", enumerate(message.splitlines(), 1))
-        # Lines added by this commit, with their line numbers in the new file.
-        path, line_no = None, 0
-        for row in git("show", "--format=", "-U0", "--no-color", "--no-ext-diff", sha).splitlines():
-            if row.startswith("+++ "):
-                path = row[6:] if row.startswith("+++ b/") else None
-            elif row.startswith("@@"):
-                m = re.search(r"\+(\d+)", row)
-                line_no = int(m.group(1)) if m else 0
-            elif row.startswith("+") and path and not is_binary(path):
-                findings += scan_text(f"commit {short} ", path, [(line_no, row[1:])])
-                line_no += 1
-    return findings
+        for no, line in enumerate(message.splitlines(), 1):
+            for kind in hits(line, ""):
+                report.findings.append(f"commit {short} message:{no}: {kind}")
+        parents = git("rev-list", "--parents", "-n", "1", sha).split()[1:]
+        # Compare with the first parent; a root commit contributes every file it contains.
+        base = parents[0] if parents else None
+        paths = changed_paths(base, sha) if base else [
+            p for p in git("ls-tree", "-r", "--name-only", "-z", sha).split("\0") if p
+        ]
+        for path in paths:
+            scan_blob(report, f"commit {short} ", path, git_bytes("show", f"{sha}:{path}"))
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--staged", action="store_true", help="also scan staged file versions")
-    parser.add_argument("--range", help="also scan added lines, messages and e-mails of commits in this range")
+    parser.add_argument("--range", help="also scan each commit in this range (files, message, e-mails)")
     parser.add_argument("--commits", action="store_true", help="shortcut for --range HEAD (whole history)")
     parser.add_argument("--emails", choices=("strict", "warn"), default="strict",
-                        help="treat non-noreply commit e-mails as findings (strict) or warnings (warn, for external PRs)")
-    args = parser.parse_args()
+                        help="non-noreply commit e-mails are findings (strict) or warnings (warn, for external PRs)")
+    parser.add_argument("--list-skipped", action="store_true", help="list files skipped as binary")
+    args = parser.parse_args(argv)
 
-    unscanned: list[str] = []
-    findings = scan_worktree(unscanned)
+    report = Report()
+    scan_worktree(report)
     if args.staged:
-        findings += scan_staged()
+        scan_staged(report)
     rev_range = args.range or ("HEAD" if args.commits else None)
-    warnings: list[str] = []
     if rev_range:
-        findings += scan_range(rev_range, warnings if args.emails == "warn" else None)
+        scan_range(report, rev_range, args.emails)
 
-    for item in findings:
+    for item in report.findings:
         print(item)
-    for item in warnings:
+    for item in report.warnings:
         print(f"warning: {item}")
-    for path in unscanned:
-        print(f"not scanned (not UTF-8 text, review by hand): {path}")
-    print(f"privacy scan: {len(findings)} finding(s), {len(unscanned)} file(s) not scanned")
-    return 1 if findings else 0
+    for path in sorted(report.undecodable):
+        print(f"not scanned (not UTF-8 text, review by hand): {shown(path)}")
+    if args.list_skipped:
+        for path in sorted(report.skipped):
+            print(f"skipped as binary: {shown(path)}")
+    print(
+        f"privacy scan: {len(report.findings)} finding(s); {report.scanned} text file version(s) scanned, "
+        f"{len(report.skipped)} binary file(s) skipped (--list-skipped), "
+        f"{len(report.undecodable)} not decodable"
+    )
+    return 1 if report.findings else 0
 
 
 if __name__ == "__main__":
