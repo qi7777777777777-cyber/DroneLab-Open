@@ -12,9 +12,8 @@
 
 ## Checks run locally / 本地已运行的检查
 
-- [ ] `python tools/privacy_scan.py` reports 0 findings / 隐私扫描 0 命中
-- [ ] `python simulation/single_axis/verify.py`
-- [ ] `python -m unittest discover -p "test_*.py"` in `Palm-Quad/simulation/lab`
+- [ ] `python tools/privacy_scan.py --range origin/main..HEAD` reports 0 findings / 隐私扫描 0 命中
+- [ ] `python tools/run_checks.py` from the repository root, with the `Palm-Quad/.venv` interpreter / 在仓库根目录用 `Palm-Quad/.venv` 的解释器运行
 - [ ] `npm run build && node test_physics.mjs && npm test` in `Palm-Quad/simulation/flight` (if flight files changed)
 - [ ] Not applicable or could not run (explain below) / 不适用或无法运行（请说明）
 

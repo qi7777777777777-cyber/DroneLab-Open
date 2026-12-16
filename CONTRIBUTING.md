@@ -21,26 +21,27 @@ Out of scope: flight-controller firmware, instructions for real flights, agricul
 
 ## Development setup
 
-You need Python 3.13 and, for the browser lab, Node.js 24. The [README](README.md#run-the-checks) lists the full commands. In short:
+You need Python 3.13 and, for the browser lab, Node.js 24. From the repository root:
 
 ```bash
-cd Palm-Quad
-python -m venv .venv            # Windows: py -3.13 -m venv .venv
-.venv/bin/python -m pip install -r simulation/lab/requirements.txt
+python3.13 -m venv Palm-Quad/.venv          # Windows: py -3.13 -m venv Palm-Quad\.venv
+Palm-Quad/.venv/bin/python -m pip install -r Palm-Quad/simulation/lab/requirements.txt
 ```
+
+On Windows, replace `Palm-Quad/.venv/bin/python` with `Palm-Quad\.venv\Scripts\python.exe` here and below.
 
 Before you open a pull request, run these from the repository root and make sure all of them pass:
 
 ```bash
-python tools/privacy_scan.py
-cd Palm-Quad && python simulation/single_axis/verify.py
-cd simulation/lab && python -m unittest discover -p "test_*.py"
-cd ../flight && npm ci --ignore-scripts && npm run build && node test_physics.mjs && npm test
+python tools/privacy_scan.py --range origin/main..HEAD
+Palm-Quad/.venv/bin/python tools/run_checks.py
+cd Palm-Quad/simulation/flight
+npm ci --ignore-scripts && npm run build && node test_physics.mjs && npm test
 ```
 
 Notes:
 
-- Run the lab tests from `Palm-Quad/simulation/lab`, because they import modules by bare name.
+- `run_checks.py` skips eight lab tests that need solver data not shipped with the repository. CI does the same. If you change code those tests cover, say so in the PR.
 - Some `verify_*.py` scripts regenerate the screenshots, and the build rewrites `NOTICE.txt`. Check `git status` and do not commit files you did not mean to change.
 - If you change flight-lab sources, commit the rebuilt `flight.bundle.js` too. CI checks that it matches.
 
@@ -64,7 +65,7 @@ New dependencies or assets must have a license compatible with MIT. Record the s
 
 ## How contributions are merged
 
-The maintainer develops in a private upstream repository and publishes this repository from it. Reviewed and merged pull requests are ported back to the upstream by hand, so they appear in later releases as well. Your authorship is kept in this repository's history.
+The maintainer develops in a private upstream repository and publishes this repository from it. Pull requests are reviewed and merged here. The maintainer then chooses which merged changes to port back to the upstream by hand, so that later releases keep them. Your authorship is kept in this repository's history.
 
 By contributing, you agree that your contribution is licensed under the [MIT License](LICENSE).
 
@@ -80,10 +81,10 @@ AI coding assistants should read [AGENTS.md](AGENTS.md).
 
 **范围**：欢迎仿真、可视化、控制原理教学、测试、文档和翻译。不接收飞控固件、真实飞行或植保作业指导，也不接收把仿真数值当作实测的内容。
 
-**提交前**：按上方英文部分的命令运行隐私扫描、单轴验证、实验室单元测试和飞行模块测试，全部通过后再提 PR。实验室测试要在 `Palm-Quad/simulation/lab` 目录下运行。部分 `verify_*.py` 会重新生成截图，构建会改写 `NOTICE.txt` 的换行符，请用 `git status` 检查，不要提交无关改动。改了飞行模块源码时，要一起提交重新构建的 `flight.bundle.js`。
+**提交前**：按上方英文部分的命令运行隐私扫描、`tools/run_checks.py` 和飞行模块测试，全部通过后再提 PR。`run_checks.py` 会跳过 8 个需要求解器数据的测试（数据不随仓库分发），CI 也一样；如果你改了这些测试覆盖的代码，请在 PR 里说明。部分 `verify_*.py` 会重新生成截图，构建会改写 `NOTICE.txt` 的换行符，请用 `git status` 检查，不要提交无关改动。改了飞行模块源码时，要一起提交重新构建的 `flight.bundle.js`。
 
 **PR 要求**：一个 PR 只做一件事；行为变化要配测试；界面可见的改动要更新对应说明；改了 `README.md` 也要同步 `README.zh-CN.md`，或在 PR 里注明还缺翻译。提交信息使用 Conventional Commits 格式。
 
 **隐私**：仓库是公开的。提交前删掉个人路径、邮箱、真实位置和飞行记录。建议使用 GitHub noreply 邮箱提交。
 
-**合并方式**：维护者在私有主仓库开发，本仓库由它单向发布。审核合并后的贡献会由维护者人工同步回主仓库，你的作者信息保留在本仓库的历史中。贡献即表示同意以 [MIT 许可证](LICENSE)授权。
+**合并方式**：维护者在私有主仓库开发，本仓库由它单向发布。PR 在本仓库审核合并，维护者再从中挑选有价值的改动人工移植回主仓库，以便后续版本保留。你的作者信息保留在本仓库的历史中。贡献即表示同意以 [MIT 许可证](LICENSE)授权。

@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Gemini, Copilot and other
 
 ## 1. What this repository is
 
-DroneLab-Open is a set of offline teaching labs for small-drone control. It contains no flight firmware. Every number in it is simulated.
+DroneLab-Open is a set of offline teaching labs for small-drone control. It contains no flight firmware. Built-in parameters are teaching assumptions and results are simulations. Some desktop pages can load public propeller test data or user data for comparison.
 
 | Module | Path | Stack | Entry point |
 |---|---|---|---|
@@ -27,7 +27,7 @@ The UI text and tutorials are written in Chinese. The top-level docs come in Eng
 
 These rules apply to every change, comment and commit.
 
-1. **Privacy first.** Never commit personal data: names, e-mail addresses (except GitHub noreply), phone numbers, home or school locations, real GPS tracks, absolute local paths such as `C:\Users\<name>\...`, machine names, tokens or keys. Run `python tools/privacy_scan.py` before every commit. It must report `0 finding(s)`.
+1. **Privacy first.** Never commit personal data: names, e-mail addresses (except GitHub noreply), phone numbers, home or school locations, real GPS tracks, absolute local paths such as `C:\Users\<name>\...`, machine names, tokens or keys. Before every commit run `python tools/privacy_scan.py --staged`, and before every push run `python tools/privacy_scan.py --range origin/main..HEAD`. Both must report `0 finding(s)`. The scanner is a safety net, not proof: also read the diff yourself.
 2. **Commit identity.** Maintainer commits use the GitHub noreply address of the maintainer account (`<id>+<login>@users.noreply.github.com`). Check `git config user.email` before committing.
 3. **No history rewriting.** Never force-push, delete branches with unmerged work, rewrite published history, or delete tags.
 4. **Licensing.** Original code stays under MIT ([LICENSE](LICENSE)). Keep every third-party notice intact: [NOTICE.txt](Palm-Quad/simulation/flight/NOTICE.txt), [`assets/parts_3d/third_party/`](Palm-Quad/simulation/lab/assets/parts_3d/third_party/) and [provenance.json](Palm-Quad/simulation/lab/assets/parts_3d/provenance.json). New third-party code or assets must have an MIT-compatible license, a pinned version or commit, and a provenance entry. Do not add GPL code.
@@ -37,19 +37,21 @@ These rules apply to every change, comment and commit.
 
 ## 3. Build and test
 
-Use Python 3.13 and Node.js 24. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs everything below on Ubuntu, and the Python part also on Windows.
+Use Python 3.13 and Node.js 24. CI ([.github/workflows/ci.yml](.github/workflows/ci.yml)) runs everything below on Ubuntu, and the Python part also on Windows. Always call the virtual-environment interpreter explicitly; do not rely on an activated shell.
 
 ```bash
 # Privacy (repository root)
-python tools/privacy_scan.py
+python tools/privacy_scan.py --range origin/main..HEAD
 
-# Python (from Palm-Quad/)
-python -m venv .venv                       # Windows: py -3.13 -m venv .venv
-.venv/bin/python -m pip install -r simulation/lab/requirements.txt   # Windows: .venv\Scripts\python.exe
-export PYTHONUTF8=1 QT_QPA_PLATFORM=offscreen
-python simulation/single_axis/verify.py
-cd simulation/lab && python -m unittest discover -p "test_*.py"   # imports assume this working directory
-python verify_lab.py && python verify_visual_imu.py               # optional acceptance scripts
+# Python environment (once)
+python3.13 -m venv Palm-Quad/.venv                    # Windows: py -3.13 -m venv Palm-Quad\.venv
+Palm-Quad/.venv/bin/python -m pip install -r Palm-Quad/simulation/lab/requirements.txt
+                                                      # Windows: Palm-Quad\.venv\Scripts\python.exe
+
+# Python checks (repository root): single-axis, self-contained lab tests, acceptance scripts
+Palm-Quad/.venv/bin/python tools/run_checks.py
+Palm-Quad/.venv/bin/python tools/run_checks.py --with-solvers   # only if local solver data exists
+Palm-Quad/.venv/bin/python tools/run_checks.py --with-gpu       # 3D picking, needs a real GPU
 
 # Browser flight lab (from Palm-Quad/simulation/flight/)
 npm ci --ignore-scripts
@@ -61,10 +63,13 @@ node browser_check.mjs     # needs desktop Chrome
 
 Things to know:
 
-- Lab tests import modules by bare name. Run them from `Palm-Quad/simulation/lab`, or they fail with `ModuleNotFoundError`.
+- `tools/run_checks.py` lists which checks are core, which need solver data and which need a GPU. Keep that list, CI and the docs in sync when you add a test.
+- Lab test files are plain scripts that import modules by bare name. Run them from `Palm-Quad/simulation/lab` (the runner does this), or they fail with `ModuleNotFoundError`.
+- Eight lab tests (`test_aero`, `test_apc`, `test_flow`, `test_flow_frames`, `test_multire`, `test_structure`, `test_tunnel`, `test_xfoil`) read solver executables and data from `%LOCALAPPDATA%/DroneLab/solvers`, which is not distributed. A pass on a machine that has that folder says nothing about a fresh checkout. Never move them into the core list without making them self-contained.
 - `verify_parts_atlas_3d.py` needs a real GPU for 3D picking. It fails under `QT_QPA_PLATFORM=offscreen` and is not in CI. Run it locally when you change the 3D parts atlas.
 - Several `verify_*.py` scripts **overwrite the PNGs in `screenshots/`**, and `npm run build` rewrites `NOTICE.txt` with LF endings. Run `git status` after testing and restore files you did not mean to change (`git checkout -- <path>`).
-- If you change any flight source (`app.js`, `physics.js`, `world.js`, `telemetry.js`, `style.css`), rebuild and commit `flight.bundle.js` in the same commit. CI fails if the committed bundle does not match a fresh build.
+- If you change a bundled flight source (`app.js`, `physics.js`, `world.js`, `telemetry.js`, or the meshes it imports), rebuild and commit `flight.bundle.js` in the same commit. CI fails if the committed bundle does not match a fresh build. `style.css` is loaded separately by `index.html` and does not need a rebuild.
+- The lab code comes from the private upstream. Prefer fixing tests and tooling over large rewrites of lab modules, and flag lab-code changes in the PR so the maintainer can port them.
 - `.gitignore` ignores `*.csv` except synthetic data and `single_axis/results`. Do not commit flight recordings.
 
 Never claim a check passed unless you ran it and saw it pass. If you could not run something (no GPU, no Chrome), say so.
@@ -85,7 +90,7 @@ The tasks below are what "operating" this repository means. Unless the maintaine
 
 Check, in this order:
 
-1. CI is green: privacy scan, Python on both OSes, browser lab.
+1. CI is green: privacy scan, Python on both OSes, browser lab. Read the privacy job's warnings too: a contributor's public commit e-mail is their choice, but mention it if it looks unintended.
 2. Scope: the change fits the teaching purpose and does not break the rules in section 2.
 3. Correctness: physics and control changes come with a test or a `verify` check. Numbers in docs match what the code produces.
 4. Licensing: any new dependency or asset has a compatible license and provenance.

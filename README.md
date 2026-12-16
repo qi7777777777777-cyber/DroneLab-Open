@@ -10,7 +10,7 @@
 DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in your browser, then scrub the timeline to replay its altitude and path. Open the desktop lab to see how a PID controller removes a steady error. A separate lab uses a farming scenario to show the trade-off between payload, budget and flight time.
 
 - **Nothing to install for the browser labs.** Download, unzip and open an HTML file. No server, no account, no network.
-- **Every number is simulated.** Parameters are teaching assumptions. They have not been calibrated against real hardware.
+- **Results are simulations, not measurements.** Built-in parameters are teaching assumptions and have not been calibrated against real hardware. Some desktop pages can load public propeller test tables or your own data for comparison.
 - **The interface and tutorials are in Chinese.** English docs cover setup, testing and contributing. Translations are welcome.
 
 ![Simulated on-board view of the flight lab](Palm-Quad/simulation/flight/preview.jpg)
@@ -39,7 +39,8 @@ It is not flight-controller firmware and does not give guidance for real flights
 | Topic | Where |
 |---|---|
 | Hover, braking distance and heading in 3D | Flight lab, with a CSV export of every run |
-| P, PD and PID, integral windup and anti-windup | Single-axis PID experiments A–F |
+| P, PD and PID control | Single-axis PID experiments A–F |
+| Integral windup and anti-windup | Extra comparison in the single-axis script |
 | Closed-loop response to a disturbance | Desktop lab, closed-loop page |
 | Sensor noise and filtering | Desktop lab, sensor filter and visual IMU pages |
 | Rotor thrust, momentum theory and propeller data | Desktop lab, rotor and propeller pages |
@@ -59,20 +60,26 @@ py -3.13 -m venv .venv
 
 ![Desktop control lab](Palm-Quad/simulation/lab/screenshots/01_main_1440x860_pid_bias.png)
 
-Windows is the tested desktop platform. On macOS or Linux, create the virtual environment the same way and run `python simulation/lab/main.py` from `Palm-Quad`. The automated tests also run on Linux, but the GUI has not been checked there by hand.
+Windows is the tested desktop platform. On macOS or Linux, the following should work, but the GUI has not been checked there by hand:
+
+```bash
+cd Palm-Quad
+python3.13 -m venv .venv
+.venv/bin/python -m pip install -r simulation/lab/requirements.txt
+.venv/bin/python simulation/lab/main.py
+```
 
 The virtual serial port replays synthetic samples. Some advanced engineering pages can use a local solver, Julia or an external dataset. The basic labs do not need any of them.
 
 ## Run the checks
 
-The same checks run on every push and pull request in [GitHub Actions](.github/workflows/ci.yml).
+The same checks run in [GitHub Actions](.github/workflows/ci.yml) on pushes to `main` and on pull requests. From the repository root, using the virtual environment created above:
 
 ```powershell
-cd Palm-Quad
-.\.venv\Scripts\python.exe simulation/single_axis/verify.py
-cd simulation/lab
-..\..\.venv\Scripts\python.exe -m unittest discover -p "test_*.py"
+.\Palm-Quad\.venv\Scripts\python.exe tools/run_checks.py
 ```
+
+On macOS or Linux, use `Palm-Quad/.venv/bin/python` instead. The script runs the single-axis checks, the self-contained lab tests and the lab acceptance scripts. Eight further lab tests need solver data and executables (Julia, XFOIL, CalculiX, propeller and wind-tunnel files) that are not distributed with this repository. If you have them under `%LOCALAPPDATA%\DroneLab\solvers`, add `--with-solvers`.
 
 Browser lab checks need Node.js 24. Run them in `Palm-Quad/simulation/flight`. Details are in the [flight lab README](Palm-Quad/simulation/flight/README.md).
 
@@ -91,6 +98,7 @@ Palm-Quad/simulation/flight/   3D browser flight lab (Three.js + cannon-es)
 Palm-Quad/simulation/lab/      PySide6 desktop control lab and its tests
 Palm-Quad/simulation/single_axis/  Single-axis PID model, experiments and results
 Palm-Quad/attitude_bench/      Synthetic attitude data and a CSV tool
+tools/run_checks.py            Python checks used by CI
 tools/privacy_scan.py          Pre-push check for personal data
 ```
 
