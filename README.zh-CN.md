@@ -30,7 +30,7 @@ DroneLab 是一组离线教学实验。在浏览器里驾驶四轴穿过门框�
 | 实验 | 本地入口 | 第一次尝试 |
 |---|---|---|
 | [三维飞行与回放](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html` | 桌面 Chrome 或 Edge，启用 WebGL 2。按 E 上升，W 前进，空格暂停，拖动时间轴回放。 |
-| [农业场景估算](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | 选择「默认基准」，改变试算载荷，观察预计悬停时间。 |
+| [农业场景估算](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | 选择「默认基准」，改变「试算有效载荷」，观察预计悬停时间。 |
 | [桌面控制实验室](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | [按下方步骤安装](#desktop)，打开「闭环实验」，对比扰动前后的响应。 |
 | [单轴 PID 实验](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | 先看[图解教程](Palm-Quad/simulation/single_axis/pid-tutorial.md)。要重新运行脚本，先[按下方步骤](#desktop)装好 Python 环境。 |
 

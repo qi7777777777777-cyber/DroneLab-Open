@@ -30,7 +30,7 @@ It is not flight-controller firmware and does not give guidance for real flights
 | Lab | Open locally | Try this first |
 |---|---|---|
 | [3D flight and replay](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html` | Desktop Chrome or Edge with WebGL 2. Press E to climb, W to move forward, Space to pause, then drag the timeline. |
-| [Farm cost estimator](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | Pick the default baseline (默认基准), change the test payload (试算载荷) and watch the estimated hover time. |
+| [Farm cost estimator](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | Pick the default baseline (默认基准), change the test payload (试算有效载荷) and watch the estimated hover time. |
 | [Desktop control lab](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | Install it [as shown below](#desktop), open the closed-loop page (闭环实验) and compare the response before and after a disturbance. |
 | [Single-axis PID](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | Read the [illustrated tutorial](Palm-Quad/simulation/single_axis/pid-tutorial.md). To rerun the script, first install the Python environment [as shown below](#desktop). |
 
