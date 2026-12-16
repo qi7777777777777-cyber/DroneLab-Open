@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; connect-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>DroneLab · 三维飞行实验室</title><link href="style.css" rel="stylesheet"></head>
+<body>
+<header>
+<svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M10 10l20 20M10 30l20-20"/><circle cx="10" cy="10" r="6"/><circle cx="30" cy="10" r="6"/><circle cx="10" cy="30" r="6"/><circle cx="30" cy="30" r="6"/><rect x="15" y="13" width="10" height="14" rx="4" fill="currentColor"/></svg>
+<b class="brand">DroneLab</b><span class="title">三维飞行实验室</span>
+<span class="badge">● 纯仿真</span><div class="grow"></div>
+<button id="gain" title="切换按键灵敏度">低速练习</button><button id="help">⌨ 操作指南</button><button id="reset">↺ 重置</button><button class="accent" id="pause">Ⅱ 暂停</button>
+</header>
+<main>
+<section id="scene">
+<canvas id="world"></canvas>
+<div class="views"><button data-view="chase" class="on">跟随 <kbd>1</kbd></button><button data-view="fpv">机载模拟 <kbd>2</kbd></button><button data-view="top">俯视 <kbd>3</kbd></button></div>
+<div id="status">载入场景…</div>
+<div id="sight" hidden><div id="horizon"><i></i><i></i></div><b>＋</b></div>
+<div class="scenefoot"><div id="hint">按住 <kbd>E</kbd> 升至 1 米，松开悬停</div><span id="cam">模拟画面 · 无视频输入</span></div>
+<div id="notice" hidden></div>
+</section>
+<aside>
+<section class="panel mapPanel">
+<div class="heading"><b>局部航迹</b><small id="distance">距起点 0.0 m</small></div>
+<canvas id="map" aria-label="局部平面航迹，顶部为初始机头方向"></canvas>
+<div class="sub"><span id="pos">X 0 · Z 0</span><span>局部坐标 · 无 GPS</span></div>
+</section>
+<section class="panel metrics"><div class="heading"><b>飞行数据</b><small id="source">模拟实时</small></div>
+<div class="digits">
+<div>相对高度 <small>m</small><strong id="alt">0.00</strong></div>
+<div>水平速度 <small>m/s</small><strong id="speed">0.00</strong></div>
+<div>升降速度 <small>m/s</small><strong id="climb">0.00</strong></div>
+<div>航向 <small>°</small><strong id="hdg">000</strong></div>
+</div>
+<div class="angles">横滚 <b id="roll">0°</b> 俯仰 <b id="pitch">0°</b></div>
+</section>
+<section class="panel graphPanel"><div class="heading"><b>高度变化</b><small id="span">最近 15 秒</small></div><canvas id="chart"></canvas></section>
+</aside>
+<section class="timeline">
+<button id="play">▶ 回放</button><time id="time">00:00.0</time><input id="seek" type="range" min="0" max="0" value="0" aria-label="拖动回看轨迹"><button id="live">返回操控</button><input type="file" id="file" accept=".csv" hidden><button id="load">打开记录</button><button id="csv">↓ 导出 CSV</button>
+</section>
+<footer><span><kbd>W A S D</kbd> 平移</span><span><kbd>Q</kbd> 降 <kbd>E</kbd> 升</span><span><kbd>← →</kbd> 转向</span><span><kbd>1 2 3</kbd> 视角</span><span><kbd>空格</kbd> 暂停</span><span><kbd>R</kbd> 重置</span></footer>
+</main>
+<dialog id="guide"><div class="heading"><b>第一次试飞</b><button id="close">关闭 ×</button></div>
+<ol><li>按住 E 起飞，看右侧高度到 1 米时松开。默认低速，松开按键后逐渐刹停。顶部按钮可切换标准速度。</li>
+<li>W / S 沿机头方向前进、后退，A / D 左右平移。用 ← / → 转动机头，再试试 W。</li>
+<li>按 2 切到模拟机载视角，按 3 俯视检查航迹，按 1 回到机后。轻按 Q 降落。</li>
+<li>拖动时间轴逐帧查看，点「回放」连续播放。点「返回操控」回到最新位置。切换窗口会暂停。</li></ol>
+<p>仅用于练习操纵和读懂数据。高度以场地地板为零，水平位置以起点为原点。轨迹按模拟时间保留最近 10 分钟。「打开记录」可回看之前导出的模拟 CSV；返回操控会恢复当前练习。重置会清空记录，想保留数据请先导出 CSV。</p>
+<p>放大机模与简化动力学仅作操练。纯离线模拟，不连接真实飞控、摄像头或 GPS。<a href="NOTICE.txt" target="_blank" rel="noopener">开源许可</a></p></dialog>
+<script src="flight.bundle.js"></script></body></html>
