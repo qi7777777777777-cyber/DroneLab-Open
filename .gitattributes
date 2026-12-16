@@ -1,0 +1,5 @@
+*.bat -text
+*.png binary
+*.jpg binary
+*.mesh binary
+*.stl binary
