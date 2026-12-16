@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriDrone V1.0 · 整机经济性与悬停仿真实验室</title>
+<style>
+  :root {
+    --bg: #0a1019;
+    --bg-elev: #111a27;
+    --bg-card: #142030;
+    --bg-input: #0c1420;
+    --border: rgba(148, 163, 184, 0.16);
+    --border-strong: rgba(148, 163, 184, 0.28);
+    --text: #eef4fb;
+    --text-soft: #b6c4d6;
+    --text-muted: #7f92ab;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --good: #34d399;
+    --good-bg: rgba(52, 211, 153, 0.12);
+    --warn: #fbbf24;
+    --warn-bg: rgba(251, 191, 36, 0.13);
+    --bad: #f87171;
+    --bad-bg: rgba(248, 113, 113, 0.14);
+    --base-line: #a78bfa;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+    --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(1200px 600px at 12% -10%, rgba(56, 189, 248, 0.09), transparent 60%),
+      radial-gradient(900px 500px at 90% -15%, rgba(52, 211, 153, 0.07), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shell {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 16px 20px 36px;
+  }
+
+  /* Header */
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 18px;
+    padding: 14px 18px;
+    background: linear-gradient(180deg, rgba(20, 32, 48, 0.94), rgba(17, 26, 39, 0.92));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .badge-ver {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--accent-dim);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .brand-sub {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-soft);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+  }
+  button:hover {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: rgba(56, 189, 248, 0.45);
+    color: var(--text);
+  }
+  button:active { transform: translateY(1px); }
+  button:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    transform: none;
+  }
+  button.active-preset {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: #e0f2fe;
+  }
+  button.btn-reset {
+    background: rgba(248, 113, 113, 0.11);
+    border-color: rgba(248, 113, 113, 0.35);
+    color: #fecaca;
+  }
+  button.btn-reset:hover {
+    background: rgba(248, 113, 113, 0.22);
+    border-color: var(--bad);
+    color: #fff;
+  }
+  button.btn-sync {
+    background: rgba(56, 189, 248, 0.13);
+    border-color: rgba(56, 189, 248, 0.38);
+    color: #bae6fd;
+    padding: 5px 10px;
+  }
+
+  /* Alert Strip */
+  .alerts {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    border: 1px solid transparent;
+  }
+  .alert-bad {
+    background: var(--bad-bg);
+    border-color: rgba(248, 113, 113, 0.42);
+    color: #fee2e2;
+  }
+  .alert-warn {
+    background: var(--warn-bg);
+    border-color: rgba(251, 191, 36, 0.42);
+    color: #fef3c7;
+  }
+  .alert-info {
+    background: rgba(56, 189, 248, 0.10);
+    border-color: rgba(56, 189, 248, 0.3);
+    color: #e0f2fe;
+  }
+  .alert-tag {
+    flex: 0 0 auto;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 5px;
+    margin-top: 1px;
+    letter-spacing: 0.3px;
+  }
+  .alert-bad .alert-tag { background: rgba(248, 113, 113, 0.26); color: #fecaca; }
+  .alert-warn .alert-tag { background: rgba(251, 191, 36, 0.25); color: #fde68a; }
+  .alert-info .alert-tag { background: rgba(56, 189, 248, 0.24); color: #bae6fd; }
+
+  /* Hero KPI Strip */
+  .kpi-grid {
+    margin-top: 14px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .kpi::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: var(--accent);
+    opacity: 0.85;
+  }
+  .kpi.state-good::before { background: var(--good); }
+  .kpi.state-warn::before { background: var(--warn); }
+  .kpi.state-bad::before { background: var(--bad); }
+  .kpi-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .kpi-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill-good { background: var(--good-bg); color: var(--good); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); }
+  .pill-bad { background: var(--bad-bg); color: var(--bad); }
+  .pill-info { background: var(--accent-dim); color: var(--accent); }
+
+  .kpi-val {
+    margin: 7px 0 4px;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .kpi.state-good .kpi-val { color: #a7f3d0; }
+  .kpi.state-warn .kpi-val { color: #fde68a; }
+  .kpi.state-bad .kpi-val { color: #fecaca; }
+  .kpi-val.kpi-val-text {
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .kpi-sub {
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.45;
+  }
+  .kpi-delta {
+    margin-top: 5px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: minmax(340px, 420px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .col-left, .col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-title small {
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+
+  /* Control Rows */
+  .ctrl-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .ctrl {
+    padding-bottom: 10px;
+    border-bottom: 1px dashed rgba(148, 163, 184, 0.12);
+  }
+  .ctrl:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .ctrl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .ctrl-label {
+    font-size: 13px;
+    color: var(--text-soft);
+    font-weight: 500;
+  }
+  .ctrl-label span.hint {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+  .ctrl-num-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .ctrl-num-wrap input[type="number"] {
+    width: 88px;
+    padding: 4px 7px;
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    text-align: right;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .ctrl-num-wrap input[type="number"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+  }
+  .ctrl.invalid input[type="number"] {
+    border-color: var(--bad);
+    background: rgba(248, 113, 113, 0.12);
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.22);
+  }
+  .unit {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    min-width: 36px;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: #1f3047;
+    border-radius: 999px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #0b111b;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid #0b111b;
+    cursor: pointer;
+  }
+  .ctrl-err {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: #fca5a5;
+    display: none;
+  }
+  .ctrl.invalid .ctrl-err { display: block; }
+
+  .mini-note {
+    margin-top: 10px;
+    padding: 9px 11px;
+    background: rgba(12, 20, 32, 0.72);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.5;
+  }
+  .mini-note strong { color: var(--text); }
+
+  /* Collapsible Teaching Assumptions */
+  details.assumptions {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  details.assumptions summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    user-select: none;
+  }
+  details.assumptions summary::-webkit-details-marker { display: none; }
+  .sum-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .sum-chevron {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .sum-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .chip {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(148, 163, 184, 0.11);
+    color: var(--text-soft);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .assumptions-body {
+    padding: 4px 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Battery Price-Capacity Comparison */
+  .batt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .batt-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .batt-box .lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .batt-box .val {
+    margin: 4px 0 2px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .batt-box .sub {
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+  .batt-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .callout-decouple {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: rgba(56, 189, 248, 0.08);
+    border-left: 3px solid var(--accent);
+    font-size: 12px;
+    color: var(--text-soft);
+    line-height: 1.55;
+  }
+
+  /* Charts */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .chart-wrap {
+    position: relative;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 6px 4px;
+    overflow: hidden;
+  }
+  .chart-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 8px;
+    font-size: 11.5px;
+    color: var(--text-soft);
+  }
+  .leg-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .leg-sw {
+    width: 14px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .leg-dash {
+    width: 14px;
+    height: 0;
+    border-top: 2px dashed;
+    display: inline-block;
+  }
+  .tooltip {
+    position: absolute;
+    pointer-events: none;
+    top: 10px;
+    left: 12px;
+    background: rgba(10, 16, 25, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 11.5px;
+    color: var(--text);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    display: none;
+    z-index: 5;
+    max-width: 245px;
+    line-height: 1.48;
+  }
+
+  /* Cost Breakdown Bar */
+  .cost-bar-shell {
+    position: relative;
+    padding-top: 22px;
+    margin: 4px 0 12px;
+  }
+  .cost-track {
+    height: 28px;
+    background: #0c1420;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    overflow: hidden;
+    position: relative;
+  }
+  .cost-seg {
+    height: 100%;
+    transition: width 0.18s ease;
+    position: relative;
+  }
+  .budget-marker {
+    position: absolute;
+    top: 18px;
+    bottom: -4px;
+    width: 2px;
+    background: #f8fafc;
+    box-shadow: 0 0 8px rgba(248, 250, 252, 0.7);
+    z-index: 3;
+    pointer-events: none;
+  }
+  .budget-marker-lbl {
+    position: absolute;
+    top: -19px;
+    transform: translateX(-50%);
+    font-size: 11px;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.92);
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(248, 250, 252, 0.25);
+    white-space: nowrap;
+  }
+  .cost-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .cost-chip {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .cost-chip-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-muted);
+    font-size: 11.5px;
+  }
+  .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .cost-chip-val {
+    margin-top: 3px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .cost-chip-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Comparison Table */
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table.cmp {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  table.cmp th, table.cmp td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.cmp th:first-child, table.cmp td:first-child {
+    text-align: left;
+    color: var(--text-soft);
+    white-space: normal;
+  }
+  table.cmp th {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11.5px;
+    background: rgba(12, 20, 32, 0.55);
+  }
+  .d-good { color: var(--good); }
+  .d-bad { color: var(--bad); }
+  .d-warn { color: var(--warn); }
+  .d-flat { color: var(--text-muted); }
+
+  /* Footer */
+  .footer {
+    margin-top: 18px;
+    padding: 13px 16px;
+    background: rgba(17, 26, 39, 0.78);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.65;
+  }
+  .footer strong { color: var(--text-soft); }
+
+  @media (max-width: 1160px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .workspace { grid-template-columns: 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .shell { padding: 10px 10px 28px; }
+    .kpi-grid { grid-template-columns: 1fr; }
+    .batt-grid { grid-template-columns: 1fr; }
+    .kpi-val { font-size: 22px; }
+    .ctrl-num-wrap input[type="number"] { width: 78px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <h1>
+        AgriDrone V1.0 · 整机经济性与悬停仿真实验室
+        <span class="badge-ver">方案 D · 离线教学</span>
+      </h1>
+      <p class="brand-sub">纯电平面四旋翼纸面推演（零支出 · 理论上限非实飞承诺 · 不提供选型、制造、飞行或施放操作）</p>
+    </div>
+    <div class="toolbar">
+      <div class="preset-group" id="presetButtons" role="group" aria-label="教学预设情景"></div>
+      <button type="button" class="btn-reset" id="btnReset">复位默认</button>
+    </div>
+  </header>
+
+  <!-- Dynamic Alerts -->
+  <section class="alerts" id="alertContainer" aria-live="polite"></section>
+
+  <!-- Above-the-Fold 4 Hero KPIs -->
+  <section class="kpi-grid" aria-label="首屏核心指标">
+    <article class="kpi" id="kpiBudget">
+      <div class="kpi-head">
+        <span>首台预算余额</span>
+        <span class="kpi-pill" id="kpiBudgetPill">—</span>
+      </div>
+      <div class="kpi-val num" id="kpiBudgetVal">—</div>
+      <div class="kpi-sub" id="kpiBudgetSub">—</div>
+      <div class="kpi-delta num" id="kpiBudgetDelta">—</div>
+    </article>
+
+    <article class="kpi" id="kpiPayload">
+      <div class="kpi-head">
+        <span id="kpiPayloadTitle">目标续航下理论载荷</span>
+        <span class="kpi-pill" id="kpiPayloadPill">—</span>
+      </div>
+      <div class="kpi-val num" id="kpiPayloadVal">—</div>
+      <div class="kpi-sub" id="kpiPayloadSub">—</div>
+      <div class="kpi-delta num" id="kpiPayloadDelta">—</div>
+    </article>
+
+    <article class="kpi" id="kpiHover">
+      <div class="kpi-head">
+        <span id="kpiHoverTitle">指定载荷下悬停时间</span>
+        <span class="kpi-pill" id="kpiHoverPill">—</span>
+      </div>
+      <div class="kpi-val num" id="kpiHoverVal">—</div>
+      <div class="kpi-sub" id="kpiHoverSub">—</div>
+      <div class="kpi-delta num" id="kpiHoverDelta">—</div>
+    </article>
+
+    <article class="kpi" id="kpiBottleneck">
+      <div class="kpi-head">
+        <span>当前主瓶颈</span>
+        <span class="kpi-pill" id="kpiBottleneckPill">—</span>
+      </div>
+      <div class="kpi-val kpi-val-text" id="kpiBottleneckVal">—</div>
+      <div class="kpi-sub" id="kpiBottleneckSub">—</div>
+      <div class="kpi-delta" id="kpiBottleneckDelta">—</div>
+    </article>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Column: Controls -->
+    <div class="col-left">
+      <section class="card">
+        <h2 class="card-title">
+          1. 预算与费用分配
+          <small>研究27原分配：默认整机 1,950 元</small>
+        </h2>
+        <div class="ctrl-list" id="groupCost"></div>
+        <div class="mini-note" id="diySummaryBox">—</div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          2. 电池与机架参数
+          <small>电池自重 = 整包Wh ÷ 能量密度</small>
+        </h2>
+        <div class="ctrl-list" id="groupHardware"></div>
+        <div class="mini-note" id="massSummaryBox">—</div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title">
+          3. 续航目标与载荷试算
+          <small>静态悬停一阶模型（m<sup>1.5</sup> + 固定功耗）</small>
+        </h2>
+        <div class="ctrl-list" id="groupMission"></div>
+      </section>
+
+      <details class="assumptions" id="assumptionsPanel">
+        <summary>
+          <div class="sum-head">
+            <span>4. 可改教学假设（缺省物理与定价参数）</span>
+            <span class="sum-chevron" id="assumptionsToggleText">展开调节 ▾</span>
+          </div>
+          <div class="sum-chips" id="assumptionsChips"></div>
+        </summary>
+        <div class="assumptions-body">
+          <p style="margin:8px 0 10px;font-size:12px;color:var(--text-muted);">
+            以下均为缺少同规格实测报价或台架数据时的<strong>可改教学假设</strong>，调整后立即重算全表与曲线。
+          </p>
+          <div class="ctrl-list" id="groupAssumptions"></div>
+        </div>
+      </details>
+    </div>
+
+    <!-- Right Column: Visuals & Comparisons -->
+    <div class="col-right">
+      <!-- Battery Price-Capacity & Decoupling -->
+      <section class="card">
+        <h2 class="card-title">
+          电池价格与容量关系：预算可买能量 vs 当前方案
+          <small id="battModelFormulaLbl">—</small>
+        </h2>
+        <div class="batt-grid">
+          <div class="batt-box">
+            <div class="lbl">当前电池预算可买能量</div>
+            <div class="val num" id="battBuyableVal">—</div>
+            <div class="sub" id="battBuyableSub">—</div>
+          </div>
+          <div class="batt-box">
+            <div class="lbl">当前方案设定整包 Wh</div>
+            <div class="val num" id="battSchemeVal">—</div>
+            <div class="sub" id="battSchemeSub">—</div>
+          </div>
+          <div class="batt-box">
+            <div class="lbl">整机余额全转电池上限</div>
+            <div class="val num" id="battCapBuyableVal">—</div>
+            <div class="sub" id="battCapBuyableSub">—</div>
+          </div>
+        </div>
+        <div id="bestWh" style="font-size:13px;line-height:1.6;color:#99f6e4;margin:10px 0" aria-live="polite"></div>
+        <div class="batt-actions">
+          <div style="font-size:12px;color:var(--text-soft);" id="battGapExplain">—</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn-sync" id="btnSyncBattBudget">按电池预算同步 Wh</button>
+            <button type="button" class="btn-sync" id="btnSyncBattCap">按整机余额上限试算电池</button>
+          </div>
+        </div>
+        <div class="callout-decouple">
+          <strong>价-能区分与推力解耦：</strong>
+          ① 整包电池含外壳、保护板、接插件与税运底价，<strong>不能按 Wh 简单线性折价</strong>；单买价也通常高于研究27中的 50 块批次样本（488.4 Wh 折 770 元）。
+          ② <strong>多花钱不会自动提升推力或持续功率上限</strong>——调高“动力成本”或“机架成本”仅消耗现金（小批溢价、税运、夹具与验证不产生升力）；需调整承载能力时，请显式修改下方“进阶教学假设”中的最大持续电功率或悬停功耗系数。
+        </div>
+      </section>
+
+      <!-- Interactive SVG Curves -->
+      <section class="card">
+        <h2 class="card-title">
+          交互式物理权衡曲线（悬停查看精确数值）
+          <small>实线：当前方案 · 紫色虚线：默认基准</small>
+        </h2>
+        <div class="charts-grid">
+          <div>
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--text-soft);">
+              A. 载荷 — 悬停时间曲线（含最大持续功率墙）
+            </div>
+            <div class="chart-wrap" id="chartWrapA">
+              <svg id="chartSvgA" class="chart-svg" viewBox="0 0 540 275" role="img" aria-label="载荷与悬停时间曲线"></svg>
+              <div class="tooltip" id="tooltipA"></div>
+            </div>
+            <div class="chart-legend">
+              <span class="leg-item"><i class="leg-sw" style="background:#38bdf8;"></i>当前（功率限内）</span>
+              <span class="leg-item"><i class="leg-dash" style="border-color:#f87171;"></i>超持续功率区</span>
+              <span class="leg-item"><i class="leg-dash" style="border-color:#a78bfa;"></i>默认基准</span>
+              <span class="leg-item"><i class="leg-dash" style="border-color:#fbbf24;"></i>目标续航线</span>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--text-soft);">
+              B. 整包 Wh — 目标续航理论载荷曲线（电池自重与预算边界）
+            </div>
+            <div class="chart-wrap" id="chartWrapB">
+              <svg id="chartSvgB" class="chart-svg" viewBox="0 0 540 275" role="img" aria-label="整包能量与理论载荷曲线"></svg>
+              <div class="tooltip" id="tooltipB"></div>
+            </div>
+            <div class="chart-legend">
+              <span class="leg-item"><i class="leg-sw" style="background:#34d399;"></i>当前理论载荷</span>
+              <span class="leg-item"><i class="leg-dash" style="border-color:#a78bfa;"></i>默认基准</span>
+              <span class="leg-item"><i class="leg-dash" style="border-color:#38bdf8;"></i>电池预算可买 Wh</span>
+              <span class="leg-item"><i class="leg-dash" style="border-color:#fbbf24;"></i>整机余额上限 Wh</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cost Breakdown -->
+      <section class="card">
+        <h2 class="card-title">
+          整机首台费用结构分解
+          <small id="costBreakdownHead">—</small>
+        </h2>
+        <div class="cost-bar-shell">
+          <div class="cost-track" id="costTrack"></div>
+          <div class="budget-marker" id="budgetMarker">
+            <span class="budget-marker-lbl num" id="budgetMarkerLbl">预算上限 1,999</span>
+          </div>
+        </div>
+        <div class="cost-items" id="costItems"></div>
+      </section>
+
+      <!-- Current vs Baseline Table -->
+      <section class="card">
+        <h2 class="card-title">
+          当前方案 vs 默认基准对比
+          <small>中间计算保留双精度，展示按分/两位小数四舍五入</small>
+        </h2>
+        <div class="table-scroll">
+          <table class="cmp">
+            <thead>
+              <tr>
+                <th>对比项</th>
+                <th>默认基准</th>
+                <th>当前方案</th>
+                <th>相对基准变化</th>
+              </tr>
+            </thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <strong>研究边界与非承诺声明：</strong>
+    本工具属于 AgriDrone V1.0 方案 D 的<strong>零支出离线教学仿真</strong>，限定纯电平面四旋翼一阶稳态悬停估算。
+    默认预算结构沿用研究27（动力 800、电池 450、机架 150、其余 550，合计 1,950 元，上限 1,999 元），自制首批固定成本与复做逻辑沿用研究27/28/30，悬停 m<sup>1.5</sup> 与可用比例口径沿用研究03/13。
+    模型<strong>未计入</strong>起降爬升、抗风前飞、姿态机动推重比裕度、高倍率电压跌落、温升衰减、结构模态强度、未报价检验费、法规适航与安全冗余。
+    <strong>所有“理论载荷”与“悬停时间”均仅为纸面条件上限，不构成可飞、可承载或可作业承诺，也不提供任何实物选型、加工制造、飞行或施放操作指导。</strong>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== 1. Parameter Definitions & Defaults ==================== */
+  const DEFAULTS = {
+    budgetCap: 1999,
+    propCost: 800,
+    battCost: 450,
+    frameCost: 150,
+    otherCost: 550,
+    diyRatio: 0,
+    battWh: 240,
+    battDensity: 140,
+    frameMass: 0.65,
+    targetMin: 15,
+    testPayload: 1.5,
+    // Editable teaching assumptions
+    fcEligibleCap: 100,
+    diyVarFactor: 0.65,
+    diyFixedCost: 120,
+    battBaseOverhead: 90,
+    battUnitPrice: 1.5,
+    usableRatio: 80,
+    otherDryMass: 1.15,
+    hoverK: 50,
+    auxPower: 25,
+    maxContPower: 900
+  };
+
+  const CONTROLS = [
+    // Group 1: Cost
+    { key: "budgetCap", group: "groupCost", label: "整机预算上限", hint: "首台新增现金研究上限（研究27）", unit: "元", min: 1000, max: 5000, step: 1, domain: { min: 0, minInc: true, max: 1e6 } },
+    { key: "propCost", group: "groupCost", label: "动力成本（四套含桨）", hint: "仅影响现金，不自动提升推力或功率上限", unit: "元", min: 200, max: 3000, step: 5, domain: { min: 0, minInc: true, max: 1e6 } },
+    { key: "battCost", group: "groupCost", label: "电池价格（整包预算）", hint: "决定按单价折算的“可买参考能量”", unit: "元", min: 100, max: 2000, step: 5, domain: { min: 0, minInc: true, max: 1e6 } },
+    { key: "frameCost", group: "groupCost", label: "机架材料/加工成本", hint: "属于可自制范围（默认外购基准 150 元）", unit: "元", min: 30, max: 600, step: 5, domain: { min: 0, minInc: true, max: 1e6 } },
+    { key: "otherCost", group: "groupCost", label: "其余费用合计", hint: "飞控100 + 通信150 + 充电150 + 其他预留150", unit: "元", min: 100, max: 2000, step: 10, domain: { min: 0, minInc: true, max: 1e6 } },
+    { key: "diyRatio", group: "groupCost", label: "可自制部分自制比例", hint: "仅作用于机架+飞控分项；>0% 即计首批固定费", unit: "%", min: 0, max: 100, step: 1, domain: { min: 0, minInc: true, max: 100 } },
+
+    // Group 2: Hardware & Battery
+    { key: "battWh", group: "groupHardware", label: "电池整包能量", hint: "决定电池自重与可用电量，可与预算价分离核对", unit: "Wh", min: 50, max: 900, step: 1, domain: { min: 0, minInc: false, max: 50000 } },
+    { key: "battDensity", group: "groupHardware", label: "整包能量密度", hint: "含外壳/BMS/插头（研究03假想 140 Wh/kg）", unit: "Wh/kg", min: 80, max: 240, step: 1, domain: { min: 0, minInc: false, max: 1000 } },
+    { key: "frameMass", group: "groupHardware", label: "机架重量", hint: "结构本体质量（不含动力/航电/电池）", unit: "kg", min: 0.2, max: 3.5, step: 0.05, domain: { min: 0, minInc: false, max: 200 } },
+
+    // Group 3: Mission
+    { key: "targetMin", group: "groupMission", label: "目标悬停续航", hint: "用于反推理论载荷上限", unit: "min", min: 3, max: 45, step: 0.5, domain: { min: 0, minInc: false, max: 600 } },
+    { key: "testPayload", group: "groupMission", label: "试算有效载荷", hint: "用于计算指定载荷下的需功与悬停时间", unit: "kg", min: 0, max: 8, step: 0.05, domain: { min: 0, minInc: true, max: 200 } },
+
+    // Group 4: Editable Teaching Assumptions
+    { key: "maxContPower", group: "groupAssumptions", label: "最大持续电功率上限", hint: "动力与电池总线持续功率天花板（含固定功耗）", unit: "W", min: 200, max: 3000, step: 20, domain: { min: 0, minInc: false, max: 100000 } },
+    { key: "hoverK", group: "groupAssumptions", label: "悬停推进功耗系数 k", hint: "P_推进 = k·m^1.5（50 约合 0.50m² 总桨盘, η≈0.55）", unit: "W/kg^1.5", min: 25, max: 100, step: 1, domain: { min: 0, minInc: false, max: 1000 } },
+    { key: "auxPower", group: "groupAssumptions", label: "整机固定辅助功耗", hint: "飞控/通信/传感器等不随载荷变化的常耗电", unit: "W", min: 0, max: 200, step: 5, domain: { min: 0, minInc: true, max: 10000 } },
+    { key: "usableRatio", group: "groupAssumptions", label: "电池可用比例（DoD）", hint: "不重复扣减余量（研究03假想 80%）", unit: "%", min: 50, max: 95, step: 1, domain: { min: 0, minInc: false, max: 100 } },
+    { key: "otherDryMass", group: "groupAssumptions", label: "其余空机干重", hint: "四套动力+飞控+通信+线束（不含机架与电池）", unit: "kg", min: 0.3, max: 4, step: 0.05, domain: { min: 0, minInc: true, max: 200 } },
+    { key: "battBaseOverhead", group: "groupAssumptions", label: "电池整包固定底价", hint: "外壳/保护板/插头/税运等非容量线性费用", unit: "元", min: 0, max: 400, step: 5, domain: { min: 0, minInc: true, max: 10000 } },
+    { key: "battUnitPrice", group: "groupAssumptions", label: "电池边际能量单价", hint: "参考价 = 底价 + 单价 × 整包Wh", unit: "元/Wh", min: 0.5, max: 5, step: 0.05, domain: { min: 0, minInc: false, max: 100 } },
+    { key: "fcEligibleCap", group: "groupAssumptions", label: "其余费用中可自制上限", hint: "默认仅飞控板 100 元可纳入自制基数", unit: "元", min: 0, max: 400, step: 10, domain: { min: 0, minInc: true, max: 10000 } },
+    { key: "diyVarFactor", group: "groupAssumptions", label: "自制变动成本系数", hint: "0.65=自制变动费为外购65%；>1 则自制反贵", unit: "倍", min: 0.3, max: 1.5, step: 0.05, domain: { min: 0, minInc: true, max: 10 } },
+    { key: "diyFixedCost", group: "groupAssumptions", label: "首批自制固定成本 F", hint: "夹具/开板打样/首件验证，复做可免（研究28/30）", unit: "元", min: 0, max: 800, step: 10, domain: { min: 0, minInc: true, max: 100000 } }
+  ];
+
+  const PRESETS = [
+    {
+      id: "baseline",
+      name: "默认基准",
+      desc: "研究27原分配（整机1,950元）",
+      values: { ...DEFAULTS }
+    },
+    {
+      id: "batt770",
+      name: "770元大电池反例",
+      desc: "研究27·50块批折488.4Wh样本：超预算+电池自重触功率墙",
+      values: { ...DEFAULTS, battCost: 770, battWh: 488.4 }
+    },
+    {
+      id: "halfDiy",
+      name: "半自制首批反贵",
+      desc: "研究27/28·60%自制触发120元首批固定费，首台反超预算",
+      values: { ...DEFAULTS, diyRatio: 60 }
+    },
+    {
+      id: "motorBlank",
+      name: "电机毛坯压力",
+      desc: "研究30·从零外协四台电机1,745+电调桨360=动力2,105元，推力不变",
+      values: { ...DEFAULTS, propCost: 2105 }
+    },
+    {
+      id: "lightOpt",
+      name: "轻量化教学假设",
+      desc: "假设机架0.45kg、整包175Wh/kg、全自制低固定费60元",
+      values: { ...DEFAULTS, frameMass: 0.45, battDensity: 175, battCost: 490, battWh: 266, diyRatio: 100, diyFixedCost: 60 }
+    },
+    {
+      id: "emptyFail",
+      name: "空载不达标反例",
+      desc: "重机架2.6kg + 150Wh小包 + 25min目标：空载续航仅13min",
+      values: { ...DEFAULTS, frameMass: 2.6, battWh: 150, battCost: 315, targetMin: 25 }
+    }
+  ];
+
+  /* ==================== 2. Pure Mathematical Model ==================== */
+  function validateRawInputs(rawMap) {
+    const values = {};
+    const errors = {};
+    for (const c of CONTROLS) {
+      const s = String(rawMap[c.key] ?? "").trim();
+      if (s === "") {
+        errors[c.key] = `${c.label}不能为空`;
+        continue;
+      }
+      const v = Number(s);
+      if (!Number.isFinite(v)) {
+        errors[c.key] = `${c.label}须为有效数值`;
+        continue;
+      }
+      const d = c.domain;
+      if (d.minInc ? v < d.min : v <= d.min) {
+        errors[c.key] = `${c.label}须${d.minInc ? " ≥ " : " > "}${d.min}${c.unit}`;
+        continue;
+      }
+      if (v > d.max) {
+        errors[c.key] = `${c.label}不能超过 ${d.max}${c.unit}`;
+        continue;
+      }
+      values[c.key] = v;
+    }
+    return {
+      ok: Object.keys(errors).length === 0,
+      values,
+      errors
+    };
+  }
+
+  function hoverPower(totalMass, k, auxPower) {
+    return k * Math.pow(totalMass, 1.5) + auxPower;
+  }
+
+  function maxMassForPower(powerLimit, k, auxPower) {
+    const net = powerLimit - auxPower;
+    if (net <= 0) return 0;
+    return Math.pow(net / k, 2 / 3);
+  }
+
+  function computeModel(p) {
+    const EPS = 1e-9;
+
+    // 1) Cost & DIY model
+    const r = p.diyRatio / 100;
+    const fcEligible = Math.min(p.fcEligibleCap, p.otherCost);
+    const diyEligibleBase = p.frameCost + fcEligible;
+    const diyVarSave = diyEligibleBase * r * (1 - p.diyVarFactor);
+    const diyFixedApplied = r > 0 ? p.diyFixedCost : 0;
+
+    // Split DIY variable effect proportionally between frame & fc for clean breakdown
+    const frameShare = diyEligibleBase > 0 ? p.frameCost / diyEligibleBase : 0;
+    const fcShare = diyEligibleBase > 0 ? fcEligible / diyEligibleBase : 0;
+    const effFrameCost = p.frameCost - diyVarSave * frameShare;
+    const effOtherCost = p.otherCost - diyVarSave * fcShare;
+
+    const baseSum = p.propCost + p.battCost + p.frameCost + p.otherCost;
+    const totalCost = baseSum - diyVarSave + diyFixedApplied;
+    const repeatCost = totalCost - diyFixedApplied;
+    const budgetBalance = p.budgetCap - totalCost;
+    const overBudget = budgetBalance < -EPS;
+
+    let breakEvenUnits = null;
+    let breakEvenText = "未启用自制（按基准外购分配计）";
+    if (r > 0) {
+      if (diyVarSave <= EPS) {
+        breakEvenUnits = Infinity;
+        breakEvenText = "变动费用未低于外购，增加台数也无法摊回首批固定成本";
+      } else if (p.diyFixedCost <= EPS) {
+        breakEvenUnits = 1;
+        breakEvenText = "无首批固定成本，第 1 台起变动费用即低于基准";
+      } else {
+        const ratio = p.diyFixedCost / diyVarSave;
+        breakEvenUnits = Math.floor(ratio + 8 * Number.EPSILON * ratio) + 1;
+        breakEvenText = `单台变动净省 ${diyVarSave.toFixed(2)} 元，首批固定费 ${p.diyFixedCost.toFixed(0)} 元，需做满 ${breakEvenUnits} 台累计严格省钱`;
+      }
+    }
+
+    // 2) Battery price vs energy model
+    const buyableBattWh = Math.max(0, (p.battCost - p.battBaseOverhead) / p.battUnitPrice);
+    const nonBattCost = totalCost - p.battCost;
+    const maxCashForBatt = p.budgetCap - nonBattCost;
+    const buyableCapWh = Math.max(0, (maxCashForBatt - p.battBaseOverhead) / p.battUnitPrice);
+    const battRefPrice = p.battBaseOverhead + p.battUnitPrice * p.battWh;
+    const battWhGap = p.battWh - buyableBattWh; // >0 means scheme assumes more Wh than battCost buys
+    const battBudgetMismatch = battRefPrice > p.battCost + EPS;
+
+    // 3) Mass & usable energy
+    const usableFrac = p.usableRatio / 100;
+    const battMass = p.battWh / p.battDensity;
+    const dryMassNoBatt = p.frameMass + p.otherDryMass;
+    const emptyMass = dryMassNoBatt + battMass;
+    const testTotalMass = emptyMass + p.testPayload;
+    const usableWh = p.battWh * usableFrac;
+
+    // 4) Power & endurance
+    const emptyPower = hoverPower(emptyMass, p.hoverK, p.auxPower);
+    const testPower = hoverPower(testTotalMass, p.hoverK, p.auxPower);
+    const emptyHoverMin = (60 * usableWh) / emptyPower;
+    const testHoverMin = (60 * usableWh) / testPower;
+    const testCRate = testPower / p.battWh;
+
+    // 5) Limits & theoretical payload at targetMin
+    const powerLimitEnergy = (60 * usableWh) / p.targetMin;
+    const maxMassEnergy = maxMassForPower(powerLimitEnergy, p.hoverK, p.auxPower);
+    const maxMassPower = maxMassForPower(p.maxContPower, p.hoverK, p.auxPower);
+    const maxMassCombined = Math.min(maxMassEnergy, maxMassPower);
+
+    const payloadRawEnergy = maxMassEnergy - emptyMass;
+    const payloadRawPower = maxMassPower - emptyMass;
+    const payloadRaw = maxMassCombined - emptyMass;
+    const theoryPayload = Math.max(0, payloadRaw);
+    const theoryTakeoffMass = emptyMass + theoryPayload;
+
+    const emptyPowerOk = emptyPower <= p.maxContPower + EPS && p.maxContPower > p.auxPower + EPS;
+    const emptyEnduranceOk = emptyHoverMin >= p.targetMin - EPS && powerLimitEnergy > p.auxPower + EPS;
+    const emptyFeasible = emptyPowerOk && emptyEnduranceOk;
+
+    const testPowerOk = testPower <= p.maxContPower + EPS;
+    const testEnduranceOk = testHoverMin >= p.targetMin - EPS;
+    const testPowerPct = (testPower / p.maxContPower) * 100;
+
+    // 6) Bottleneck & Alerts diagnosis
+    let physBottleneck = "双约束接近同时触顶";
+    let physCode = "balanced";
+    if (p.maxContPower + 1 < powerLimitEnergy) {
+      physBottleneck = "最大持续功率上限";
+      physCode = "power";
+    } else if (powerLimitEnergy + 1 < p.maxContPower) {
+      physBottleneck = "可用电量与目标续航";
+      physCode = "energy";
+    }
+
+    let primaryBottleneckTitle = "";
+    let primaryBottleneckPill = "";
+    let primaryBottleneckState = "good";
+    let primaryBottleneckSub = "";
+    let primaryBottleneckDelta = "";
+
+    if (!emptyPowerOk) {
+      primaryBottleneckTitle = "空载即超最大持续功率";
+      primaryBottleneckPill = "空载不可行";
+      primaryBottleneckState = "bad";
+      primaryBottleneckSub = `空载需功 ${emptyPower.toFixed(1)} W > 持续上限 ${p.maxContPower.toFixed(0)} W（超限 +${(emptyPower - p.maxContPower).toFixed(1)} W）`;
+      primaryBottleneckDelta = `空载质量 ${emptyMass.toFixed(2)} kg 已超过功率允许最大总重 ${maxMassPower.toFixed(2)} kg`;
+    } else if (!emptyEnduranceOk) {
+      primaryBottleneckTitle = "空载续航不达目标分钟数";
+      primaryBottleneckPill = "空载不可行";
+      primaryBottleneckState = "bad";
+      primaryBottleneckSub = `空载悬停仅 ${emptyHoverMin.toFixed(2)} min < 目标 ${p.targetMin.toFixed(1)} min`;
+      primaryBottleneckDelta = `即使 0 载荷也亏缺 ${(emptyMass - maxMassEnergy).toFixed(2)} kg 质量余量`;
+    } else if (overBudget) {
+      primaryBottleneckTitle = "首台现金超预算";
+      primaryBottleneckPill = "财务超支";
+      primaryBottleneckState = "bad";
+      primaryBottleneckSub = `超预算 ${Math.abs(budgetBalance).toFixed(2)} 元；物理侧主受限于【${physBottleneck}】`;
+      primaryBottleneckDelta = `续航允许功率 ${powerLimitEnergy.toFixed(0)} W vs 持续上限 ${p.maxContPower.toFixed(0)} W`;
+    } else if (!testPowerOk) {
+      primaryBottleneckTitle = "试算载荷超最大持续功率";
+      primaryBottleneckPill = "功率超限";
+      primaryBottleneckState = "bad";
+      primaryBottleneckSub = `试算 ${p.testPayload.toFixed(2)} kg 需功 ${testPower.toFixed(1)} W > 上限 ${p.maxContPower.toFixed(0)} W`;
+      primaryBottleneckDelta = `功率允许最大载荷仅 ${Math.max(0, payloadRawPower).toFixed(2)} kg（已达持续功率墙）`;
+    } else if (battBudgetMismatch) {
+      primaryBottleneckTitle = "电池预算与设定 Wh 不匹配";
+      primaryBottleneckPill = "价-能缺口";
+      primaryBottleneckState = "warn";
+      primaryBottleneckSub = `设定 ${p.battWh.toFixed(1)} Wh > 电池预算可买 ${buyableBattWh.toFixed(1)} Wh（差 +${battWhGap.toFixed(1)} Wh）`;
+      primaryBottleneckDelta = `物理侧主受限于【${physBottleneck}】，且电量假设缺财务支撑`;
+    } else if (!testEnduranceOk) {
+      primaryBottleneckTitle = `物理受限：${physBottleneck}`;
+      primaryBottleneckPill = "试算未达续航";
+      primaryBottleneckState = "warn";
+      primaryBottleneckSub = `试算载荷 ${p.testPayload.toFixed(2)} kg 悬停 ${testHoverMin.toFixed(2)} min < 目标 ${p.targetMin.toFixed(1)} min`;
+      primaryBottleneckDelta = `续航允许 ${powerLimitEnergy.toFixed(0)} W vs 持续上限 ${p.maxContPower.toFixed(0)} W`;
+    } else {
+      primaryBottleneckTitle = `物理受限：${physBottleneck}`;
+      primaryBottleneckPill = budgetBalance < 50 ? "预算偏紧" : "纸面假设内";
+      primaryBottleneckState = budgetBalance < 50 ? "warn" : "good";
+      primaryBottleneckSub = `续航允许功率 ${powerLimitEnergy.toFixed(0)} W vs 持续上限 ${p.maxContPower.toFixed(0)} W`;
+      primaryBottleneckDelta = budgetBalance < 50
+        ? `余额仅 +${budgetBalance.toFixed(2)} 元（未含未报价验证/税运/损耗）`
+        : `预算余额 +${budgetBalance.toFixed(2)} 元（理论上限，非实飞承诺）`;
+    }
+
+    const alerts = [];
+    if (!emptyPowerOk) {
+      alerts.push({
+        level: "bad",
+        tag: "空载超功率",
+        text: `空载（0 kg 载荷）起飞质量 ${emptyMass.toFixed(2)} kg，悬停需功 ${emptyPower.toFixed(1)} W，已超过最大持续电功率上限 ${p.maxContPower.toFixed(0)} W，连空载也无法满足假设约束。`
+      });
+    }
+    if (!emptyEnduranceOk) {
+      alerts.push({
+        level: "bad",
+        tag: "空载续航不足",
+        text: `空载悬停时间仅 ${emptyHoverMin.toFixed(2)} min，低于目标续航 ${p.targetMin.toFixed(1)} min（质量亏缺 ${(emptyMass - maxMassEnergy).toFixed(2)} kg），目标分钟数下无可行理论载荷。`
+      });
+    }
+    if (overBudget) {
+      alerts.push({
+        level: "bad",
+        tag: "超预算",
+        text: `首台整机现金合计 ${totalCost.toFixed(2)} 元，超出预算上限 ${p.budgetCap.toFixed(2)} 元达 ${Math.abs(budgetBalance).toFixed(2)} 元${diyFixedApplied > 0 ? `（含首批自制固定成本 ${diyFixedApplied.toFixed(0)} 元）` : ""}。`
+      });
+    }
+    if (emptyPowerOk && !testPowerOk) {
+      alerts.push({
+        level: "bad",
+        tag: "试算载荷超功率",
+        text: `当前试算载荷 ${p.testPayload.toFixed(2)} kg（起飞总重 ${testTotalMass.toFixed(2)} kg）需功 ${testPower.toFixed(1)} W，超出最大持续功率上限 ${p.maxContPower.toFixed(0)} W（+${(testPower - p.maxContPower).toFixed(1)} W），按电耗折算的分钟数不可视为可行悬停时间。`
+      });
+    }
+    if (battBudgetMismatch) {
+      alerts.push({
+        level: "warn",
+        tag: "电池价-能缺口",
+        text: `当前方案设定整包 ${p.battWh.toFixed(1)} Wh，按教学电池定价（${p.battBaseOverhead} + ${p.battUnitPrice.toFixed(2)} 元/Wh）参考价约 ${battRefPrice.toFixed(2)} 元；当前电池预算 ${p.battCost.toFixed(0)} 元仅可买约 ${buyableBattWh.toFixed(1)} Wh（缺口 +${battWhGap.toFixed(1)} Wh）。`
+      });
+    }
+
+    return {
+      p,
+      // Cost
+      fcEligible,
+      diyEligibleBase,
+      diyVarSave,
+      diyFixedApplied,
+      effFrameCost,
+      effOtherCost,
+      baseSum,
+      totalCost,
+      repeatCost,
+      budgetBalance,
+      overBudget,
+      breakEvenUnits,
+      breakEvenText,
+      // Battery price-energy
+      nonBattCost,
+      buyableBattWh,
+      maxCashForBatt,
+      buyableCapWh,
+      battRefPrice,
+      battWhGap,
+      battBudgetMismatch,
+      // Mass & Energy
+      battMass,
+      dryMassNoBatt,
+      emptyMass,
+      testTotalMass,
+      usableWh,
+      // Power & Endurance
+      emptyPower,
+      testPower,
+      emptyHoverMin,
+      testHoverMin,
+      testCRate,
+      powerLimitEnergy,
+      maxMassEnergy,
+      maxMassPower,
+      maxMassCombined,
+      payloadRawEnergy,
+      payloadRawPower,
+      payloadRaw,
+      theoryPayload,
+      theoryTakeoffMass,
+      emptyPowerOk,
+      emptyEnduranceOk,
+      emptyFeasible,
+      testPowerOk,
+      testEnduranceOk,
+      testPowerPct,
+      physBottleneck,
+      physCode,
+      primaryBottleneckTitle,
+      primaryBottleneckPill,
+      primaryBottleneckState,
+      primaryBottleneckSub,
+      primaryBottleneckDelta,
+      alerts
+    };
+  }
+
+  /* ==================== 3. State & DOM Construction ==================== */
+  const BASELINE_RESULT = computeModel(DEFAULTS);
+  const rawState = {};
+  for (const c of CONTROLS) rawState[c.key] = String(DEFAULTS[c.key]);
+
+  let activePresetId = "baseline";
+  const domControls = {};
+
+  function buildPresets() {
+    const host = document.getElementById("presetButtons");
+    host.innerHTML = "";
+    for (const pr of PRESETS) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = pr.name;
+      btn.title = pr.desc;
+      btn.dataset.presetId = pr.id;
+      btn.addEventListener("click", () => applyPreset(pr.id));
+      host.appendChild(btn);
+    }
+  }
+
+  function updatePresetButtons() {
+    const btns = document.querySelectorAll("#presetButtons button");
+    btns.forEach((b) => {
+      b.classList.toggle("active-preset", b.dataset.presetId === activePresetId);
+    });
+  }
+
+  function buildControls() {
+    for (const c of CONTROLS) {
+      const parent = document.getElementById(c.group);
+      const wrap = document.createElement("div");
+      wrap.className = "ctrl";
+      wrap.id = `ctrl_${c.key}`;
+
+      const top = document.createElement("div");
+      top.className = "ctrl-top";
+
+      const label = document.createElement("label");
+      label.className = "ctrl-label";
+      label.htmlFor = `num_${c.key}`;
+      label.innerHTML = `${c.label}<span class="hint">${c.hint}</span>`;
+
+      const numWrap = document.createElement("div");
+      numWrap.className = "ctrl-num-wrap";
+
+      const numInput = document.createElement("input");
+      numInput.type = "number";
+      numInput.id = `num_${c.key}`;
+      numInput.step = String(c.step);
+      numInput.value = rawState[c.key];
+      numInput.setAttribute("aria-label", `${c.label}数值`);
+
+      const unitSpan = document.createElement("span");
+      unitSpan.className = "unit";
+      unitSpan.textContent = c.unit;
+
+      numWrap.appendChild(numInput);
+      numWrap.appendChild(unitSpan);
+      top.appendChild(label);
+      top.appendChild(numWrap);
+
+      const rangeInput = document.createElement("input");
+      rangeInput.type = "range";
+      rangeInput.id = `rng_${c.key}`;
+      rangeInput.min = String(c.min);
+      rangeInput.max = String(c.max);
+      rangeInput.step = String(c.step);
+      rangeInput.value = String(clamp(DEFAULTS[c.key], c.min, c.max));
+      rangeInput.setAttribute("aria-label", `${c.label}滑块`);
+
+      const errDiv = document.createElement("div");
+      errDiv.className = "ctrl-err";
+      errDiv.id = `err_${c.key}`;
+
+      wrap.appendChild(top);
+      wrap.appendChild(rangeInput);
+      wrap.appendChild(errDiv);
+      parent.appendChild(wrap);
+
+      domControls[c.key] = { wrap, numInput, rangeInput, errDiv, def: c };
+
+      rangeInput.addEventListener("input", () => {
+        activePresetId = "";
+        rawState[c.key] = rangeInput.value;
+        numInput.value = rangeInput.value;
+        renderAll();
+      });
+
+      numInput.addEventListener("input", () => {
+        activePresetId = "";
+        rawState[c.key] = numInput.value;
+        const parsed = Number(numInput.value.trim());
+        if (numInput.value.trim() !== "" && Number.isFinite(parsed)) {
+          rangeInput.value = String(clamp(parsed, c.min, c.max));
+        }
+        renderAll();
+      });
+    }
+  }
+
+  function setParamValue(key, val) {
+    const c = domControls[key];
+    if (!c) return;
+    const formatted = Number.isInteger(val) ? String(val) : String(Number(val.toFixed(2)));
+    rawState[key] = formatted;
+    c.numInput.value = formatted;
+    c.rangeInput.value = String(clamp(val, c.def.min, c.def.max));
+  }
+
+  function applyPreset(presetId) {
+    const pr = PRESETS.find((x) => x.id === presetId);
+    if (!pr) return;
+    activePresetId = pr.id;
+    for (const c of CONTROLS) {
+      setParamValue(c.key, pr.values[c.key]);
+    }
+    renderAll();
+  }
+
+  function clamp(v, lo, hi) {
+    return Math.min(hi, Math.max(lo, v));
+  }
+
+  function fmtSigned(v, digits, unit) {
+    if (!Number.isFinite(v)) return "—";
+    const abs = Math.abs(v);
+    if (abs < Math.pow(10, -(digits + 1))) return `±0.${"0".repeat(digits)}${unit}`;
+    return `${v > 0 ? "+" : "−"}${abs.toFixed(digits)}${unit}`;
+  }
+
+  function fmtBalance(v) {
+    if (!Number.isFinite(v)) return "—";
+    if (Math.abs(v) < 0.005) return "+0.00 元";
+    return `${v > 0 ? "+" : "−"}${Math.abs(v).toFixed(2)} 元`;
+  }
+
+  /* ==================== 4. Rendering Views ==================== */
+  function renderInvalid(errors) {
+    document.getElementById("bestWh").textContent = "";
+    // Highlight individual fields
+    for (const c of CONTROLS) {
+      const dom = domControls[c.key];
+      const msg = errors[c.key];
+      dom.wrap.classList.toggle("invalid", Boolean(msg));
+      dom.errDiv.textContent = msg || "";
+    }
+
+    const alertHost = document.getElementById("alertContainer");
+    const list = Object.values(errors).join("；");
+    alertHost.innerHTML = `
+      <div class="alert alert-bad">
+        <span class="alert-tag">非法输入拦截</span>
+        <div>检测到非法或越界参数，已暂停输出计算结果以防产生失真数值：<strong>${escapeHtml(list)}</strong>。请修正红框字段或点击右上角“复位默认”。</div>
+      </div>
+    `;
+
+    // KPIs to invalid state
+    setKpi("kpiBudget", "bad", "输入非法", "—", "请修正左侧红框参数", "无法核算预算余额");
+    setKpi("kpiPayload", "bad", "输入非法", "—", "存在非法物理或续航参数", "已拦截 NaN / 除以零");
+    setKpi("kpiHover", "bad", "输入非法", "—", "无法计算悬停功率与时间", "请修正左侧输入");
+    setKpi("kpiBottleneck", "bad", "非法输入", "参数存在非法项", list, "修复后自动恢复实时仿真");
+
+    // Clear secondary readouts to prevent stale values
+    document.getElementById("diySummaryBox").textContent = "存在非法输入，自制与摊平计算已暂停。";
+    document.getElementById("massSummaryBox").textContent = "存在非法输入，质量与电量计算已暂停。";
+    document.getElementById("battBuyableVal").textContent = "—";
+    document.getElementById("battBuyableSub").textContent = "输入修正后恢复";
+    document.getElementById("battSchemeVal").textContent = "—";
+    document.getElementById("battSchemeVal").style.color = "#fca5a5";
+    document.getElementById("battSchemeSub").textContent = "输入修正后恢复";
+    document.getElementById("battCapBuyableVal").textContent = "—";
+    document.getElementById("battCapBuyableSub").textContent = "输入修正后恢复";
+    document.getElementById("battGapExplain").innerHTML = `<span class="d-bad">存在非法输入参数，价-能核对已暂停。</span>`;
+    document.getElementById("btnSyncBattBudget").disabled = true;
+    document.getElementById("btnSyncBattCap").disabled = true;
+
+    document.getElementById("costBreakdownHead").textContent = "存在非法输入，费用分解已暂停";
+    document.getElementById("costTrack").innerHTML = "";
+    document.getElementById("costItems").innerHTML = "";
+    document.getElementById("cmpBody").innerHTML = `<tr><td colspan="4" style="text-align:center;color:#fca5a5;padding:14px;">存在非法输入参数，当前方案与基准对比已暂停</td></tr>`;
+
+    // Charts invalid placeholder
+    renderEmptySvg("chartSvgA", "存在非法输入参数，曲线已暂停渲染");
+    renderEmptySvg("chartSvgB", "存在非法输入参数，曲线已暂停渲染");
+    document.getElementById("tooltipA").style.display = "none";
+    document.getElementById("tooltipB").style.display = "none";
+  }
+
+  function setKpi(id, state, pillText, valText, subText, deltaText) {
+    const el = document.getElementById(id);
+    el.className = `kpi state-${state}`;
+    const pill = document.getElementById(`${id}Pill`);
+    pill.textContent = pillText;
+    pill.className = `kpi-pill pill-${state}`;
+    document.getElementById(`${id}Val`).textContent = valText;
+    document.getElementById(`${id}Sub`).textContent = subText;
+    document.getElementById(`${id}Delta`).textContent = deltaText;
+  }
+
+  function renderValid(res) {
+    const p = res.p;
+    const b = BASELINE_RESULT;
+
+    // Clear field errors
+    for (const c of CONTROLS) {
+      domControls[c.key].wrap.classList.remove("invalid");
+      domControls[c.key].errDiv.textContent = "";
+    }
+
+    // 1) Alerts banner
+    const alertHost = document.getElementById("alertContainer");
+    if (res.alerts.length === 0) {
+      alertHost.innerHTML = `
+        <div class="alert alert-info">
+          <span class="alert-tag">纸面假设区间内</span>
+          <div>当前参数在现金预算、电池参考价-能口径、空载与试算载荷持续功率限制内；所有性能读数仅为静态悬停理论上限，<strong>不构成实机可飞或可作业承诺</strong>。</div>
+        </div>
+      `;
+    } else {
+      alertHost.innerHTML = res.alerts.map((a) => `
+        <div class="alert alert-${a.level}">
+          <span class="alert-tag">${escapeHtml(a.tag)}</span>
+          <div>${escapeHtml(a.text)}</div>
+        </div>
+      `).join("");
+    }
+
+    // 2) Hero KPIs
+    // KPI 1: Budget Balance
+    const budState = res.overBudget ? "bad" : (res.budgetBalance < 50 ? "warn" : "good");
+    const budPill = res.overBudget ? "已超支" : (res.budgetBalance < 50 ? "余额偏紧" : "预算内");
+    setKpi(
+      "kpiBudget",
+      budState,
+      budPill,
+      fmtBalance(res.budgetBalance),
+      `首台 ${res.totalCost.toFixed(2)} / 上限 ${p.budgetCap.toFixed(0)} 元（复做 ${res.repeatCost.toFixed(2)} 元）`,
+      `较基准 ${fmtSigned(res.budgetBalance - b.budgetBalance, 2, " 元")}`
+    );
+
+    // KPI 2: Theoretical Payload at Target Endurance
+    document.getElementById("kpiPayloadTitle").textContent = `${p.targetMin.toFixed(1)} min 目标下理论载荷`;
+    if (!res.emptyFeasible) {
+      setKpi(
+        "kpiPayload",
+        "bad",
+        "空载不满足",
+        "0.00 kg（不可行）",
+        `空载亏缺 ${Math.abs(res.payloadRaw).toFixed(2)} kg（空机含电 ${res.emptyMass.toFixed(2)} kg）`,
+        `较基准 ${fmtSigned(0 - b.theoryPayload, 2, " kg")}`
+      );
+    } else {
+      const payState = res.battBudgetMismatch ? "warn" : "good";
+      const payPill = res.physCode === "power" ? "功率触顶" : (res.physCode === "energy" ? "电量触顶" : "双限触顶");
+      setKpi(
+        "kpiPayload",
+        payState,
+        payPill,
+        `${res.theoryPayload.toFixed(2)} kg`,
+        `起飞总重 ${res.theoryTakeoffMass.toFixed(2)} kg（理论上限，非实飞承诺）`,
+        `较基准 ${fmtSigned(res.theoryPayload - b.theoryPayload, 2, " kg")}`
+      );
+    }
+
+    // KPI 3: Hover Time at Specified Test Payload
+    document.getElementById("kpiHoverTitle").textContent = `${p.testPayload.toFixed(2)} kg 试算载荷悬停时间`;
+    if (!res.testPowerOk) {
+      setKpi(
+        "kpiHover",
+        "bad",
+        "超持续功率",
+        "无法持续悬停",
+        `需功 ${res.testPower.toFixed(1)} W > 上限 ${p.maxContPower.toFixed(0)} W（${res.testPowerPct.toFixed(1)}%）`,
+        `按电耗折算不可用 · 等效 ${res.testCRate.toFixed(2)} C`
+      );
+    } else if (!res.testEnduranceOk) {
+      setKpi(
+        "kpiHover",
+        "warn",
+        "低于目标续航",
+        `${res.testHoverMin.toFixed(2)} min`,
+        `需功 ${res.testPower.toFixed(1)} W（占上限 ${res.testPowerPct.toFixed(1)}%）· 距目标 ${(res.testHoverMin - p.targetMin).toFixed(2)} min`,
+        `较基准 ${fmtSigned(res.testHoverMin - b.testHoverMin, 2, " min")} · ${res.testCRate.toFixed(2)} C`
+      );
+    } else {
+      setKpi(
+        "kpiHover",
+        "good",
+        "达标（理论）",
+        `${res.testHoverMin.toFixed(2)} min`,
+        `需功 ${res.testPower.toFixed(1)} W（占上限 ${res.testPowerPct.toFixed(1)}%，余 ${(p.maxContPower - res.testPower).toFixed(0)} W）`,
+        `较基准 ${fmtSigned(res.testHoverMin - b.testHoverMin, 2, " min")} · 等效 ${res.testCRate.toFixed(2)} C`
+      );
+    }
+
+    // KPI 4: Primary Bottleneck
+    setKpi(
+      "kpiBottleneck",
+      res.primaryBottleneckState,
+      res.primaryBottleneckPill,
+      res.primaryBottleneckTitle,
+      res.primaryBottleneckSub,
+      res.primaryBottleneckDelta
+    );
+
+    // 3) Left panel mini notes & chips
+    const diyBox = document.getElementById("diySummaryBox");
+    const varLabel = res.diyVarSave >= 0 ? "变动节省" : "变动增加";
+    diyBox.innerHTML =
+      `<strong>可自制基数：</strong><span class="num">${res.diyEligibleBase.toFixed(2)} 元</span>（机架 ${p.frameCost.toFixed(0)} + 飞控分项 ${res.fcEligible.toFixed(0)}；不含动力/电池/通信/充电/验证）<br>` +
+      `<strong>自制账目：</strong>${varLabel} <span class="num">${Math.abs(res.diyVarSave).toFixed(2)} 元</span>，首批固定费 <span class="num">+${res.diyFixedApplied.toFixed(2)} 元</span>，首台净影响 <span class="num">${fmtSigned(res.diyFixedApplied - res.diyVarSave, 2, " 元")}</span><br>` +
+      `<strong>摊平检验：</strong>${escapeHtml(res.breakEvenText)}`;
+
+    const massBox = document.getElementById("massSummaryBox");
+    massBox.innerHTML =
+      `<strong>质量分解：</strong>机架 <span class="num">${p.frameMass.toFixed(2)}</span> + 其余干重 <span class="num">${p.otherDryMass.toFixed(2)}</span> + 电池自重 <span class="num">${res.battMass.toFixed(2)}</span> = 空机含电 <strong><span class="num">${res.emptyMass.toFixed(2)} kg</span></strong><br>` +
+      `<strong>可用电量：</strong><span class="num">${p.battWh.toFixed(1)} Wh × ${p.usableRatio.toFixed(0)}% = ${res.usableWh.toFixed(1)} Wh</span> · 空载悬停 <span class="num">${res.emptyHoverMin.toFixed(2)} min</span>（${res.emptyPower.toFixed(1)} W）`;
+
+    const chips = [
+      `上限 ${p.maxContPower}W`,
+      `k=${p.hoverK}`,
+      `固耗 ${p.auxPower}W`,
+      `可用 ${p.usableRatio}%`,
+      `其余干重 ${p.otherDryMass}kg`,
+      `电池 ${p.battBaseOverhead}+${p.battUnitPrice}/Wh`,
+      `自制×${p.diyVarFactor} + F=${p.diyFixedCost}`
+    ];
+    document.getElementById("assumptionsChips").innerHTML = chips.map((t) => `<span class="chip num">${escapeHtml(t)}</span>`).join("");
+
+    // 4) Battery Price vs Capacity Card
+    document.getElementById("battModelFormulaLbl").textContent =
+      `参考价 = ${p.battBaseOverhead.toFixed(0)} 元底价 + ${p.battUnitPrice.toFixed(2)} 元/Wh × 整包Wh`;
+    document.getElementById("battBuyableVal").textContent = `${res.buyableBattWh.toFixed(1)} Wh`;
+    document.getElementById("battBuyableSub").textContent =
+      `按当前电池预算 ${p.battCost.toFixed(0)} 元折算（约重 ${(res.buyableBattWh / p.battDensity).toFixed(2)} kg）`;
+
+    const schemeValEl = document.getElementById("battSchemeVal");
+    schemeValEl.textContent = `${p.battWh.toFixed(1)} Wh`;
+    schemeValEl.style.color = res.battBudgetMismatch ? "#fca5a5" : "#eef4fb";
+    document.getElementById("battSchemeSub").textContent =
+      `教学参考价约 ${res.battRefPrice.toFixed(2)} 元（自重 ${res.battMass.toFixed(2)} kg）`;
+
+    document.getElementById("battCapBuyableVal").textContent = `${res.buyableCapWh.toFixed(2)} Wh`;
+    document.getElementById("battCapBuyableSub").textContent =
+      res.maxCashForBatt >= 0
+        ? `余额全转电池共 ${res.maxCashForBatt.toFixed(0)} 元（约重 ${(res.buyableCapWh / p.battDensity).toFixed(2)} kg）`
+        : `非电池项已超整机上限 ${Math.abs(res.maxCashForBatt).toFixed(0)} 元，无电池额度`;
+
+    // Maximize the concave payload envelope over affordable tenths of a Wh.
+    const a = 60 * (p.usableRatio / 100) / p.targetMin;
+    const peakW = p.auxPower + (2*a*p.battDensity/3)**3 / p.hoverK**2;
+    const end = Math.floor(Math.min(res.buyableCapWh, 50000) * 10 + 1e-9);
+    const peak = Math.min(peakW, p.maxContPower) / a * 10;
+    const candidates = [Math.floor(peak), Math.ceil(peak)].map(n => clamp(n,1,end)/10);
+    const best = candidates.map(wh => ({wh, ...theoryPayloadAtWh(wh,p)}))
+      .sort((x,y) => y.rawPayload - x.rawPayload)[0];
+    document.getElementById("bestWh").textContent = end < 1 ? "整机预算不足以覆盖参考电池。"
+      : best.rawPayload < -1e-9 ? "按当前参考定价，预算内没有满足目标时长的空载方案。"
+      : `预算内理论载荷峰值约 ${best.payload.toFixed(2)} kg · 电池 ${best.wh.toFixed(1)} Wh · 整机约 ${(res.nonBattCost + p.battBaseOverhead + best.wh*p.battUnitPrice).toFixed(2)} 元（仅按参考价改变电量，按 0.1 Wh 向下取可买上限）`;
+    const gapEl = document.getElementById("battGapExplain");
+    if (res.battBudgetMismatch) {
+      gapEl.innerHTML = `<span class="d-bad"><strong>注意：</strong>当前设定比电池预算可买量多出 +${res.battWhGap.toFixed(1)} Wh，约需补足 ${(res.battRefPrice - p.battCost).toFixed(2)} 元现金，否则物理结果属“无预算支撑的假设”。</span>`;
+    } else if (res.battWhGap < -0.5) {
+      gapEl.innerHTML = `<span class="d-good">当前设定低于按参考单价可买量 ${Math.abs(res.battWhGap).toFixed(1)} Wh（相当于保留高倍率/品牌溢价或电池预算缓冲）。</span>`;
+    } else {
+      gapEl.innerHTML = `<span class="d-good">当前方案整包 Wh 与电池预算参考可买量基本一致（差额 ${fmtSigned(res.battWhGap, 1, " Wh")}）。</span>`;
+    }
+
+    const capFlooredCash = Math.floor(res.maxCashForBatt);
+    const capSyncedWh = Math.floor(((capFlooredCash - p.battBaseOverhead) / p.battUnitPrice) * 10) / 10;
+    document.getElementById("btnSyncBattBudget").disabled = res.buyableBattWh < 1 || res.buyableBattWh > 50000;
+    document.getElementById("btnSyncBattCap").disabled =
+      capFlooredCash <= p.battBaseOverhead || capSyncedWh < 1 || capSyncedWh > 50000;
+
+    // 5) Cost Breakdown Bar
+    renderCostBreakdown(res);
+
+    // 6) Comparison Table
+    renderComparisonTable(res, b);
+
+    // 7) Interactive SVG Charts
+    renderChartA(res, b);
+    renderChartB(res, b);
+  }
+
+  function renderCostBreakdown(res) {
+    const p = res.p;
+    document.getElementById("costBreakdownHead").textContent =
+      `合计 ${res.totalCost.toFixed(2)} 元 · 预算上限 ${p.budgetCap.toFixed(0)} 元 · ${res.overBudget ? "超支 " + Math.abs(res.budgetBalance).toFixed(2) : "余 " + res.budgetBalance.toFixed(2)} 元`;
+
+    const segments = [
+      { name: "动力（四套含桨）", val: p.propCost, color: "#38bdf8", note: "不自动加推力" },
+      { name: "电池整包", val: p.battCost, color: "#34d399", note: `可买参考 ${res.buyableBattWh.toFixed(0)} Wh` },
+      { name: "机架（含自制变动）", val: res.effFrameCost, color: "#fbbf24", note: p.diyRatio > 0 ? `原 ${p.frameCost} 元` : "基准分配" },
+      { name: "其余费用（含飞控）", val: res.effOtherCost, color: "#a78bfa", note: "控/通/充/验证" }
+    ];
+    if (res.diyFixedApplied > 0) {
+      segments.push({ name: "首批自制固定费", val: res.diyFixedApplied, color: "#f97316", note: "复做可免" });
+    }
+
+    const scaleMax = Math.max(p.budgetCap, res.totalCost, 1) * 1.04;
+    const track = document.getElementById("costTrack");
+    track.innerHTML = segments.map((s) => {
+      const pct = Math.max(0, (s.val / scaleMax) * 100);
+      return `<div class="cost-seg" style="width:${pct.toFixed(3)}%;background:${s.color};" title="${escapeHtml(s.name)}：${s.val.toFixed(2)} 元"></div>`;
+    }).join("");
+
+    const markerPct = clamp((p.budgetCap / scaleMax) * 100, 2, 98);
+    const marker = document.getElementById("budgetMarker");
+    marker.style.left = `${markerPct.toFixed(3)}%`;
+    const markerLbl = document.getElementById("budgetMarkerLbl");
+    markerLbl.textContent = `上限 ${p.budgetCap.toFixed(0)} 元`;
+    markerLbl.style.transform = markerPct > 86 ? "translateX(-85%)" : (markerPct < 14 ? "translateX(-15%)" : "translateX(-50%)");
+
+    const itemsHost = document.getElementById("costItems");
+    const cards = segments.map((s) => {
+      const share = res.totalCost > 0 ? (s.val / res.totalCost) * 100 : 0;
+      return `
+        <div class="cost-chip">
+          <div class="cost-chip-top"><span class="dot" style="background:${s.color};"></span>${escapeHtml(s.name)}</div>
+          <div class="cost-chip-val num">${s.val.toFixed(2)} 元</div>
+          <div class="cost-chip-sub num">占整机 ${share.toFixed(1)}% · ${escapeHtml(s.note)}</div>
+        </div>
+      `;
+    });
+    cards.push(`
+      <div class="cost-chip" style="border-color:${res.overBudget ? "rgba(248,113,113,0.45)" : "rgba(52,211,153,0.35)"};">
+        <div class="cost-chip-top"><span class="dot" style="background:${res.overBudget ? "#f87171" : "#34d399"};"></span>${res.overBudget ? "预算超支额" : "预算余额"}</div>
+        <div class="cost-chip-val num ${res.overBudget ? "d-bad" : "d-good"}">${fmtBalance(res.budgetBalance)}</div>
+        <div class="cost-chip-sub num">复做边际 ${res.repeatCost.toFixed(2)} 元</div>
+      </div>
+    `);
+    itemsHost.innerHTML = cards.join("");
+  }
+
+  function renderComparisonTable(res, base) {
+    const rows = [
+      {
+        label: "首台整机现金（元）",
+        b: `${base.totalCost.toFixed(2)}`,
+        c: `${res.totalCost.toFixed(2)}`,
+        d: res.totalCost - base.totalCost,
+        fmt: (v) => fmtSigned(v, 2, " 元"),
+        goodWhenLower: true
+      },
+      {
+        label: "复做单台现金（不含首批固定费）",
+        b: `${base.repeatCost.toFixed(2)}`,
+        c: `${res.repeatCost.toFixed(2)}`,
+        d: res.repeatCost - base.repeatCost,
+        fmt: (v) => fmtSigned(v, 2, " 元"),
+        goodWhenLower: true
+      },
+      {
+        label: "预算余额（元）",
+        b: `+${base.budgetBalance.toFixed(2)}`,
+        c: fmtBalance(res.budgetBalance).replace(" 元", ""),
+        d: res.budgetBalance - base.budgetBalance,
+        fmt: (v) => fmtSigned(v, 2, " 元"),
+        goodWhenLower: false
+      },
+      {
+        label: "电池方案 Wh（vs 电池预算可买 Wh）",
+        b: `${base.p.battWh.toFixed(1)}（可买 ${base.buyableBattWh.toFixed(1)}）`,
+        c: `${res.p.battWh.toFixed(1)}（可买 ${res.buyableBattWh.toFixed(1)}）`,
+        d: res.p.battWh - base.p.battWh,
+        fmt: (v) => fmtSigned(v, 1, " Wh"),
+        neutral: true
+      },
+      {
+        label: "空机含电质量 / 其中电池自重（kg）",
+        b: `${base.emptyMass.toFixed(2)} / ${base.battMass.toFixed(2)}`,
+        c: `${res.emptyMass.toFixed(2)} / ${res.battMass.toFixed(2)}`,
+        d: res.emptyMass - base.emptyMass,
+        fmt: (v) => fmtSigned(v, 2, " kg"),
+        goodWhenLower: true
+      },
+      {
+        label: `目标续航下理论载荷（kg）`,
+        b: `${base.theoryPayload.toFixed(2)}（@${base.p.targetMin}min）`,
+        c: res.emptyFeasible ? `${res.theoryPayload.toFixed(2)}（@${res.p.targetMin}min）` : "不可行（空载不足）",
+        d: res.theoryPayload - base.theoryPayload,
+        fmt: (v) => fmtSigned(v, 2, " kg"),
+        goodWhenLower: false
+      },
+      {
+        label: "试算载荷起飞总重（kg）",
+        b: `${base.testTotalMass.toFixed(2)}`,
+        c: `${res.testTotalMass.toFixed(2)}`,
+        d: res.testTotalMass - base.testTotalMass,
+        fmt: (v) => fmtSigned(v, 2, " kg"),
+        neutral: true
+      },
+      {
+        label: "试算载荷悬停功率 / 占持续上限（W / %）",
+        b: `${base.testPower.toFixed(1)} W（${base.testPowerPct.toFixed(1)}%）`,
+        c: `${res.testPower.toFixed(1)} W（${res.testPowerPct.toFixed(1)}%）`,
+        d: res.testPower - base.testPower,
+        fmt: (v) => fmtSigned(v, 1, " W"),
+        goodWhenLower: true
+      },
+      {
+        label: "试算载荷悬停时间（min）",
+        b: `${base.testHoverMin.toFixed(2)}`,
+        c: res.testPowerOk ? `${res.testHoverMin.toFixed(2)}` : "无法持续悬停",
+        textDelta: res.testPowerOk ? "" : "超功率，不比较时间",
+        d: res.testHoverMin - base.testHoverMin,
+        fmt: (v) => fmtSigned(v, 2, " min"),
+        goodWhenLower: false
+      },
+      {
+        label: "主瓶颈判断",
+        b: base.primaryBottleneckTitle,
+        c: res.primaryBottleneckTitle,
+        textDelta: res.primaryBottleneckState === "bad" ? "需优先消解阻断" : (res.primaryBottleneckState === "warn" ? "存在假设/余量告警" : "纸面假设区间内")
+      }
+    ];
+
+    document.getElementById("cmpBody").innerHTML = rows.map((r) => {
+      let cls = "d-flat";
+      let dStr = r.textDelta || "";
+      if (!r.textDelta) {
+        dStr = r.fmt(r.d);
+        if (Math.abs(r.d) > 1e-6 && !r.neutral) {
+          const isGood = r.goodWhenLower ? r.d < 0 : r.d > 0;
+          cls = isGood ? "d-good" : "d-bad";
+        }
+      } else {
+        cls = res.primaryBottleneckState === "bad" ? "d-bad" : (res.primaryBottleneckState === "warn" ? "d-warn" : "d-good");
+      }
+      return `
+        <tr>
+          <td>${escapeHtml(r.label)}</td>
+          <td class="num">${escapeHtml(r.b)}</td>
+          <td class="num">${escapeHtml(r.c)}</td>
+          <td class="num ${cls}">${escapeHtml(dStr)}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  /* ==================== 5. Interactive SVG Charts ==================== */
+  const VB_W = 540, VB_H = 275;
+  const PAD = { l: 48, r: 18, t: 18, b: 36 };
+  const PLOT_W = VB_W - PAD.l - PAD.r;
+  const PLOT_H = VB_H - PAD.t - PAD.b;
+
+  const chartMetaA = { xMax: 5, yMax: 40, res: null, base: null };
+  const chartMetaB = { xMin: 50, xMax: 600, yMax: 5, res: null, base: null };
+
+  function niceCeiling(v, minFloor) {
+    const raw = Math.max(v, minFloor);
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / mag;
+    let step = 1;
+    if (norm <= 1.2) step = 1.2;
+    else if (norm <= 1.5) step = 1.5;
+    else if (norm <= 2) step = 2;
+    else if (norm <= 2.5) step = 2.5;
+    else if (norm <= 3) step = 3;
+    else if (norm <= 4) step = 4;
+    else if (norm <= 5) step = 5;
+    else if (norm <= 6) step = 6;
+    else if (norm <= 8) step = 8;
+    else step = 10;
+    return step * mag;
+  }
+
+  function renderEmptySvg(svgId, msg) {
+    const svg = document.getElementById(svgId);
+    svg.innerHTML = `
+      <rect x="0" y="0" width="${VB_W}" height="${VB_H}" fill="transparent"></rect>
+      <text x="${VB_W / 2}" y="${VB_H / 2}" text-anchor="middle" fill="#fca5a5" font-size="13">${escapeHtml(msg)}</text>
+    `;
+  }
+
+  function buildGridSvg(xMin, xMax, yMin, yMax, xLabel, yLabel, xFmt, yFmt) {
+    let out = "";
+    const yTicks = 4;
+    for (let i = 0; i <= yTicks; i++) {
+      const f = i / yTicks;
+      const y = PAD.t + PLOT_H * (1 - f);
+      const val = yMin + (yMax - yMin) * f;
+      out += `<line x1="${PAD.l}" y1="${y.toFixed(1)}" x2="${PAD.l + PLOT_W}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.13)" stroke-width="1"/>`;
+      out += `<text x="${PAD.l - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#7f92ab" font-size="10.5" font-family="ui-monospace,Consolas,monospace">${yFmt(val)}</text>`;
+    }
+    const xTicks = 5;
+    for (let i = 0; i <= xTicks; i++) {
+      const f = i / xTicks;
+      const x = PAD.l + PLOT_W * f;
+      const val = xMin + (xMax - xMin) * f;
+      out += `<line x1="${x.toFixed(1)}" y1="${PAD.t}" x2="${x.toFixed(1)}" y2="${PAD.t + PLOT_H}" stroke="rgba(148,163,184,0.09)" stroke-width="1"/>`;
+      out += `<text x="${x.toFixed(1)}" y="${PAD.t + PLOT_H + 15}" text-anchor="middle" fill="#7f92ab" font-size="10.5" font-family="ui-monospace,Consolas,monospace">${xFmt(val)}</text>`;
+    }
+    // Axes
+    out += `<line x1="${PAD.l}" y1="${PAD.t}" x2="${PAD.l}" y2="${PAD.t + PLOT_H}" stroke="rgba(148,163,184,0.35)" stroke-width="1"/>`;
+    out += `<line x1="${PAD.l}" y1="${PAD.t + PLOT_H}" x2="${PAD.l + PLOT_W}" y2="${PAD.t + PLOT_H}" stroke="rgba(148,163,184,0.35)" stroke-width="1"/>`;
+    // Labels
+    out += `<text x="${PAD.l + PLOT_W / 2}" y="${VB_H - 5}" text-anchor="middle" fill="#94a3b8" font-size="11">${escapeHtml(xLabel)}</text>`;
+    out += `<text x="14" y="${PAD.t + PLOT_H / 2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 14 ${PAD.t + PLOT_H / 2})">${escapeHtml(yLabel)}</text>`;
+    return out;
+  }
+
+  function renderChartA(res, base) {
+    const p = res.p;
+    const bp = base.p;
+    const maxPayInterest = Math.max(
+      res.payloadRawPower,
+      res.theoryPayload,
+      p.testPayload,
+      base.payloadRawPower,
+      base.theoryPayload,
+      2.5
+    );
+    const xMax = niceCeiling(maxPayInterest * 1.2, 2);
+    const yMaxRaw = Math.max(res.emptyHoverMin, base.emptyHoverMin, p.targetMin * 1.25, 10);
+    const yMax = niceCeiling(yMaxRaw * 1.08, 10);
+
+    chartMetaA.xMax = xMax;
+    chartMetaA.yMax = yMax;
+    chartMetaA.res = res;
+    chartMetaA.base = base;
+
+    const sx = (x) => PAD.l + (x / xMax) * PLOT_W;
+    const sy = (y) => PAD.t + PLOT_H - (clamp(y, 0, yMax) / yMax) * PLOT_H;
+
+    let svg = buildGridSvg(0, xMax, 0, yMax, "有效载荷 (kg)", "悬停时间 (min)", (v) => v.toFixed(1), (v) => v.toFixed(0));
+
+    // Power-wall shaded zone
+    const powerWallX = clamp(res.payloadRawPower, 0, xMax);
+    if (res.payloadRawPower < xMax) {
+      const wx = sx(Math.max(0, powerWallX));
+      svg += `<rect x="${wx.toFixed(1)}" y="${PAD.t}" width="${(PAD.l + PLOT_W - wx).toFixed(1)}" height="${PLOT_H}" fill="rgba(248,113,113,0.09)"/>`;
+      if (res.payloadRawPower > 0) {
+        svg += `<line x1="${wx.toFixed(1)}" y1="${PAD.t}" x2="${wx.toFixed(1)}" y2="${PAD.t + PLOT_H}" stroke="rgba(248,113,113,0.65)" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+        svg += `<text x="${Math.min(wx + 4, PAD.l + PLOT_W - 62).toFixed(1)}" y="${PAD.t + 12}" fill="#fca5a5" font-size="10">持续功率墙</text>`;
+      } else {
+        svg += `<text x="${(PAD.l + 6).toFixed(1)}" y="${PAD.t + 12}" fill="#fca5a5" font-size="10">空载已超持续功率上限</text>`;
+      }
+    }
+
+    // Target endurance horizontal line
+    const ty = sy(p.targetMin);
+    svg += `<line x1="${PAD.l}" y1="${ty.toFixed(1)}" x2="${PAD.l + PLOT_W}" y2="${ty.toFixed(1)}" stroke="#fbbf24" stroke-dasharray="5 4" stroke-width="1.2"/>`;
+    svg += `<text x="${PAD.l + PLOT_W - 4}" y="${Math.max(ty - 4, PAD.t + 11).toFixed(1)}" text-anchor="end" fill="#fde68a" font-size="10">目标 ${p.targetMin.toFixed(1)} min</text>`;
+
+    // Baseline curve
+    const N = 80;
+    let dBase = "";
+    for (let i = 0; i <= N; i++) {
+      const pay = (xMax * i) / N;
+      const t = (60 * base.usableWh) / hoverPower(base.emptyMass + pay, bp.hoverK, bp.auxPower);
+      dBase += `${i === 0 ? "M" : "L"}${sx(pay).toFixed(1)},${sy(t).toFixed(1)} `;
+    }
+    svg += `<path d="${dBase}" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>`;
+
+    // Current curve: split into feasible-power part and over-power part
+    let dOk = "", dOver = "";
+    for (let i = 0; i <= N; i++) {
+      const pay = (xMax * i) / N;
+      const pw = hoverPower(res.emptyMass + pay, p.hoverK, p.auxPower);
+      const t = (60 * res.usableWh) / pw;
+      const pt = `${sx(pay).toFixed(1)},${sy(t).toFixed(1)}`;
+      if (pw <= p.maxContPower + 1e-6) {
+        dOk += `${dOk === "" ? "M" : "L"}${pt} `;
+      } else {
+        if (dOver === "" && dOk !== "" && res.payloadRawPower > 0 && res.payloadRawPower < xMax) {
+          const tWall = (60 * res.usableWh) / p.maxContPower;
+          const wallPt = `${sx(res.payloadRawPower).toFixed(1)},${sy(tWall).toFixed(1)}`;
+          dOk += `L${wallPt} `;
+          dOver = `M${wallPt} L${pt} `;
+        } else {
+          dOver += `${dOver === "" ? "M" : "L"}${pt} `;
+        }
+      }
+    }
+    if (dOk) svg += `<path d="${dOk}" fill="none" stroke="#38bdf8" stroke-width="2.4"/>`;
+    if (dOver) svg += `<path d="${dOver}" fill="none" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+
+    // Highlight theory payload point (if feasible)
+    if (res.emptyFeasible && res.theoryPayload <= xMax) {
+      const tAtTheory = (60 * res.usableWh) / hoverPower(res.theoryTakeoffMass, p.hoverK, p.auxPower);
+      svg += `<circle cx="${sx(res.theoryPayload).toFixed(1)}" cy="${sy(tAtTheory).toFixed(1)}" r="4.5" fill="#34d399" stroke="#0a1019" stroke-width="1.5"/>`;
+    }
+
+    // Highlight test payload point
+    const testX = clamp(p.testPayload, 0, xMax);
+    const dotCol = !res.testPowerOk ? "#f87171" : (!res.testEnduranceOk ? "#fbbf24" : "#38bdf8");
+    svg += `<circle cx="${sx(testX).toFixed(1)}" cy="${sy(res.testHoverMin).toFixed(1)}" r="5.5" fill="${dotCol}" stroke="#eef4fb" stroke-width="1.8"/>`;
+
+    // Interactive crosshair placeholders
+    svg += `<line id="crossA" x1="0" y1="${PAD.t}" x2="0" y2="${PAD.t + PLOT_H}" stroke="rgba(238,244,251,0.45)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+    svg += `<circle id="dotA" cx="0" cy="0" r="4" fill="#eef4fb" visibility="hidden"/>`;
+
+    document.getElementById("chartSvgA").innerHTML = svg;
+  }
+
+  function theoryPayloadAtWh(wh, p) {
+    const usable = wh * (p.usableRatio / 100);
+    const emptyM = p.frameMass + p.otherDryMass + wh / p.battDensity;
+    const pEnergy = (60 * usable) / p.targetMin;
+    const mMaxE = maxMassForPower(pEnergy, p.hoverK, p.auxPower);
+    const mMaxP = maxMassForPower(p.maxContPower, p.hoverK, p.auxPower);
+    const mMax = Math.min(mMaxE, mMaxP);
+    return {
+      emptyM,
+      battM: wh / p.battDensity,
+      rawPayload: mMax - emptyM,
+      payload: Math.max(0, mMax - emptyM),
+      limitedByPower: p.maxContPower < pEnergy
+    };
+  }
+
+  function renderChartB(res, base) {
+    const p = res.p;
+    const bp = base.p;
+    const xMin = Math.min(50, Math.max(5, Math.floor(p.battWh * 0.5)));
+    const xMax = niceCeiling(Math.max(p.battWh * 1.35, res.buyableBattWh * 1.35, res.buyableCapWh * 1.25, 550), 300);
+
+    const N = 85;
+    let peakY = 1.5;
+    const ptsCur = [];
+    const ptsBase = [];
+    for (let i = 0; i <= N; i++) {
+      const wh = xMin + ((xMax - xMin) * i) / N;
+      const c = theoryPayloadAtWh(wh, p);
+      const b = theoryPayloadAtWh(wh, bp);
+      ptsCur.push({ wh, ...c });
+      ptsBase.push({ wh, ...b });
+      if (c.payload > peakY) peakY = c.payload;
+      if (b.payload > peakY) peakY = b.payload;
+    }
+    const yMax = niceCeiling(peakY * 1.15, 2);
+
+    chartMetaB.xMin = xMin;
+    chartMetaB.xMax = xMax;
+    chartMetaB.yMax = yMax;
+    chartMetaB.res = res;
+    chartMetaB.base = base;
+
+    const sx = (x) => PAD.l + ((x - xMin) / (xMax - xMin)) * PLOT_W;
+    const sy = (y) => PAD.t + PLOT_H - (clamp(y, 0, yMax) / yMax) * PLOT_H;
+
+    let svg = buildGridSvg(xMin, xMax, 0, yMax, "整包能量 (Wh)", "目标续航理论载荷 (kg)", (v) => v.toFixed(0), (v) => v.toFixed(1));
+
+    // Vertical marker: battery budget buyable Wh
+    if (res.buyableBattWh >= xMin && res.buyableBattWh <= xMax) {
+      const bx = sx(res.buyableBattWh);
+      svg += `<line x1="${bx.toFixed(1)}" y1="${PAD.t}" x2="${bx.toFixed(1)}" y2="${PAD.t + PLOT_H}" stroke="#38bdf8" stroke-dasharray="4 3" stroke-width="1.3"/>`;
+      svg += `<text x="${Math.min(bx + 4, PAD.l + PLOT_W - 68).toFixed(1)}" y="${PAD.t + 12}" fill="#7dd3fc" font-size="9.8">电池预算 ${res.buyableBattWh.toFixed(0)}Wh</text>`;
+    }
+    // Vertical marker: total budget cap buyable Wh
+    if (res.buyableCapWh >= xMin && res.buyableCapWh <= xMax && Math.abs(res.buyableCapWh - res.buyableBattWh) > 10) {
+      const cx = sx(res.buyableCapWh);
+      svg += `<line x1="${cx.toFixed(1)}" y1="${PAD.t}" x2="${cx.toFixed(1)}" y2="${PAD.t + PLOT_H}" stroke="#fbbf24" stroke-dasharray="4 3" stroke-width="1.2"/>`;
+      svg += `<text x="${Math.min(cx + 4, PAD.l + PLOT_W - 68).toFixed(1)}" y="${PAD.t + 25}" fill="#fde68a" font-size="9.8">余额上限 ${res.buyableCapWh.toFixed(0)}Wh</text>`;
+    }
+
+    // Baseline curve
+    const dBase = ptsBase.map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt.wh).toFixed(1)},${sy(pt.payload).toFixed(1)}`).join(" ");
+    svg += `<path d="${dBase}" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="5 4" opacity="0.85"/>`;
+
+    // Current curve
+    const dCur = ptsCur.map((pt, i) => `${i === 0 ? "M" : "L"}${sx(pt.wh).toFixed(1)},${sy(pt.payload).toFixed(1)}`).join(" ");
+    svg += `<path d="${dCur}" fill="none" stroke="#34d399" stroke-width="2.4"/>`;
+
+    // Current scheme marker
+    if (p.battWh >= xMin && p.battWh <= xMax) {
+      const mCol = res.battBudgetMismatch ? "#f87171" : "#34d399";
+      svg += `<circle cx="${sx(p.battWh).toFixed(1)}" cy="${sy(res.theoryPayload).toFixed(1)}" r="5.5" fill="${mCol}" stroke="#eef4fb" stroke-width="1.8"/>`;
+    }
+
+    // Interactive crosshair placeholders
+    svg += `<line id="crossB" x1="0" y1="${PAD.t}" x2="0" y2="${PAD.t + PLOT_H}" stroke="rgba(238,244,251,0.45)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
+    svg += `<circle id="dotB" cx="0" cy="0" r="4" fill="#eef4fb" visibility="hidden"/>`;
+
+    document.getElementById("chartSvgB").innerHTML = svg;
+  }
+
+  function bindChartHover() {
+    const svgA = document.getElementById("chartSvgA");
+    const tipA = document.getElementById("tooltipA");
+    const wrapA = document.getElementById("chartWrapA");
+
+    function handleMoveA(clientX) {
+      const res = chartMetaA.res;
+      const base = chartMetaA.base;
+      if (!res || !base) return;
+      const rect = svgA.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const vx = ((clientX - rect.left) / rect.width) * VB_W;
+      const clampedVx = clamp(vx, PAD.l, PAD.l + PLOT_W);
+      const pay = ((clampedVx - PAD.l) / PLOT_W) * chartMetaA.xMax;
+
+      const p = res.p, bp = base.p;
+      const pw = hoverPower(res.emptyMass + pay, p.hoverK, p.auxPower);
+      const tCur = (60 * res.usableWh) / pw;
+      const tBase = (60 * base.usableWh) / hoverPower(base.emptyMass + pay, bp.hoverK, bp.auxPower);
+      const sy = PAD.t + PLOT_H - (clamp(tCur, 0, chartMetaA.yMax) / chartMetaA.yMax) * PLOT_H;
+
+      const cross = document.getElementById("crossA");
+      const dot = document.getElementById("dotA");
+      if (cross && dot) {
+        cross.setAttribute("x1", clampedVx.toFixed(1));
+        cross.setAttribute("x2", clampedVx.toFixed(1));
+        cross.setAttribute("visibility", "visible");
+        dot.setAttribute("cx", clampedVx.toFixed(1));
+        dot.setAttribute("cy", sy.toFixed(1));
+        dot.setAttribute("fill", pw > p.maxContPower ? "#f87171" : "#38bdf8");
+        dot.setAttribute("visibility", "visible");
+      }
+
+      const over = pw > p.maxContPower;
+      tipA.innerHTML =
+        `<div class="num"><strong>载荷 ${pay.toFixed(2)} kg</strong>（起飞 ${(res.emptyMass + pay).toFixed(2)} kg）</div>` +
+        `<div class="num">当前悬停：<strong>${over ? "超功率" : tCur.toFixed(2)+" min"}</strong>（基准 ${hoverPower(base.emptyMass+pay,bp.hoverK,bp.auxPower)>bp.maxContPower ? "超功率" : tBase.toFixed(2)+" min"}）</div>` +
+        `<div class="num">悬停功率：${pw.toFixed(1)} W / ${p.maxContPower.toFixed(0)} W</div>` +
+        `<div class="${over ? "d-bad" : "d-good"}">${over ? "已超最大持续功率上限（不可行）" : (tCur >= p.targetMin ? "功率限内且达目标续航" : "功率限内，低于目标续航")}</div>`;
+      tipA.style.display = "block";
+      const onRight = (clampedVx - PAD.l) > PLOT_W * 0.55;
+      tipA.style.left = onRight ? "12px" : "auto";
+      tipA.style.right = onRight ? "auto" : "12px";
+    }
+
+    svgA.addEventListener("mousemove", (e) => handleMoveA(e.clientX));
+    svgA.addEventListener("touchmove", (e) => { if (e.touches[0]) handleMoveA(e.touches[0].clientX); }, { passive: true });
+    wrapA.addEventListener("mouseleave", () => {
+      tipA.style.display = "none";
+      const c = document.getElementById("crossA"), d = document.getElementById("dotA");
+      if (c) c.setAttribute("visibility", "hidden");
+      if (d) d.setAttribute("visibility", "hidden");
+    });
+
+    const svgB = document.getElementById("chartSvgB");
+    const tipB = document.getElementById("tooltipB");
+    const wrapB = document.getElementById("chartWrapB");
+
+    function handleMoveB(clientX) {
+      const res = chartMetaB.res;
+      const base = chartMetaB.base;
+      if (!res || !base) return;
+      const rect = svgB.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const vx = ((clientX - rect.left) / rect.width) * VB_W;
+      const clampedVx = clamp(vx, PAD.l, PAD.l + PLOT_W);
+      const wh = chartMetaB.xMin + ((clampedVx - PAD.l) / PLOT_W) * (chartMetaB.xMax - chartMetaB.xMin);
+
+      const p = res.p, bp = base.p;
+      const cur = theoryPayloadAtWh(wh, p);
+      const bs = theoryPayloadAtWh(wh, bp);
+      const refPrice = p.battBaseOverhead + p.battUnitPrice * wh;
+      const sy = PAD.t + PLOT_H - (clamp(cur.payload, 0, chartMetaB.yMax) / chartMetaB.yMax) * PLOT_H;
+
+      const cross = document.getElementById("crossB");
+      const dot = document.getElementById("dotB");
+      if (cross && dot) {
+        cross.setAttribute("x1", clampedVx.toFixed(1));
+        cross.setAttribute("x2", clampedVx.toFixed(1));
+        cross.setAttribute("visibility", "visible");
+        dot.setAttribute("cx", clampedVx.toFixed(1));
+        dot.setAttribute("cy", sy.toFixed(1));
+        dot.setAttribute("fill", cur.limitedByPower ? "#fbbf24" : "#34d399");
+        dot.setAttribute("visibility", "visible");
+      }
+
+      const stateTxt = cur.rawPayload < 0
+        ? `空载不满足（亏缺 ${Math.abs(cur.rawPayload).toFixed(2)} kg）`
+        : (cur.limitedByPower ? "已触最大持续功率墙（继续增容反降载荷）" : "处于电量/续航主导区间");
+      tipB.innerHTML =
+        `<div class="num"><strong>整包 ${wh.toFixed(0)} Wh</strong>（自重 ${cur.battM.toFixed(2)} kg）</div>` +
+        `<div class="num">参考电池价：约 ${refPrice.toFixed(1)} 元</div>` +
+        `<div class="num">理论载荷：<strong>${cur.payload.toFixed(2)} kg</strong>（基准 ${bs.payload.toFixed(2)} kg）</div>` +
+        `<div class="${cur.rawPayload < 0 ? "d-bad" : (cur.limitedByPower ? "d-warn" : "d-good")}">${stateTxt}</div>`;
+      tipB.style.display = "block";
+      const onRight = (clampedVx - PAD.l) > PLOT_W * 0.55;
+      tipB.style.left = onRight ? "12px" : "auto";
+      tipB.style.right = onRight ? "auto" : "12px";
+    }
+
+    svgB.addEventListener("mousemove", (e) => handleMoveB(e.clientX));
+    svgB.addEventListener("touchmove", (e) => { if (e.touches[0]) handleMoveB(e.touches[0].clientX); }, { passive: true });
+    wrapB.addEventListener("mouseleave", () => {
+      tipB.style.display = "none";
+      const c = document.getElementById("crossB"), d = document.getElementById("dotB");
+      if (c) c.setAttribute("visibility", "hidden");
+      if (d) d.setAttribute("visibility", "hidden");
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* ==================== 6. Orchestration & Events ==================== */
+  function renderAll() {
+    updatePresetButtons();
+    const check = validateRawInputs(rawState);
+    if (!check.ok) {
+      chartMetaA.res = null;
+      chartMetaB.res = null;
+      renderInvalid(check.errors);
+      return;
+    }
+    const res = computeModel(check.values);
+    renderValid(res);
+  }
+
+  buildPresets();
+  buildControls();
+  bindChartHover();
+
+  document.getElementById("btnReset").addEventListener("click", () => applyPreset("baseline"));
+
+  document.getElementById("btnSyncBattBudget").addEventListener("click", () => {
+    const check = validateRawInputs(rawState);
+    if (!check.ok) return;
+    const res = computeModel(check.values);
+    const syncedWh = Math.floor(res.buyableBattWh * 10) / 10;
+    if (syncedWh >= 1) {
+      activePresetId = "";
+      setParamValue("battWh", syncedWh);
+      renderAll();
+    }
+  });
+
+  document.getElementById("btnSyncBattCap").addEventListener("click", () => {
+    const check = validateRawInputs(rawState);
+    if (!check.ok) return;
+    const v = check.values;
+    const res = computeModel(v);
+    const flooredCash = Math.floor(res.maxCashForBatt);
+    const syncedWh = Math.floor(((flooredCash - v.battBaseOverhead) / v.battUnitPrice) * 10) / 10;
+    if (flooredCash > v.battBaseOverhead && syncedWh >= 1) {
+      activePresetId = "";
+      setParamValue("battCost", flooredCash);
+      setParamValue("battWh", syncedWh);
+      renderAll();
+    }
+  });
+
+  const det = document.getElementById("assumptionsPanel");
+  const detTxt = document.getElementById("assumptionsToggleText");
+  det.addEventListener("toggle", () => {
+    detTxt.textContent = det.open ? "收起参数 ▴" : "展开调节 ▾";
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
