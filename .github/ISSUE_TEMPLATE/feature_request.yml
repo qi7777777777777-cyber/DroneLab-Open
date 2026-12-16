@@ -1,0 +1,29 @@
+name: Feature or experiment idea / 功能或实验建议
+description: Suggest a new experiment, an explanation or an improvement. / 建议新实验、讲解或改进。
+labels: [enhancement]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What should a learner understand or be able to do? / 希望学习者理解或做到什么？
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed change / 建议的做法
+      description: Which lab, what changes, how it would be tested. / 改哪个实验、怎么改、怎么测试。
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References / 参考资料
+      description: Optional. Papers, textbooks or open-source projects (with license). / 可选。论文、教材或开源项目（注明许可）。
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope / 范围
+      options:
+        - label: This is about simulation or teaching, not firmware or real flight / spraying operations. / 这是仿真或教学内容，不涉及固件或真实飞行、植保作业。
+          required: true

@@ -1,0 +1,58 @@
+name: Bug report / 问题报告
+description: Something in a lab does not work as described. / 实验的表现与说明不符。
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! English or Chinese are both fine. / 中英文都可以。
+        Security problems: please use the Security tab instead. / 安全问题请走 Security 页面私下报告。
+  - type: dropdown
+    id: module
+    attributes:
+      label: Lab / 实验
+      options:
+        - 3D flight and replay / 三维飞行与回放
+        - Farm cost estimator / 农业场景估算
+        - Desktop control lab / 桌面控制实验室
+        - Single-axis PID / 单轴 PID
+        - Docs or other / 文档或其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / 复现步骤
+      placeholder: |
+        1. Open Palm-Quad/simulation/flight/index.html
+        2. Press E for one second
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual result / 预期结果与实际结果
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment / 环境
+      description: OS, browser or Python version, GPU if relevant. / 操作系统、浏览器或 Python 版本，必要时写显卡。
+      placeholder: Windows 11, Chrome 131 / Python 3.13.1
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots / 日志或截图
+      description: Optional. Paste text, not screenshots of text. / 可选。日志请贴文字。
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / 隐私
+      options:
+        - label: I removed personal paths, names and real location records from this report. / 我已删除个人路径、姓名和真实位置记录。
+          required: true
