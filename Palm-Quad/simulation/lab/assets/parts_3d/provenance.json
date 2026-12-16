@@ -1,0 +1,246 @@
+{
+  "upstream_repo": "https://github.com/bitcraze/crazyflie-simulation",
+  "upstream_commit": "38388c9da728fa98a2f00f195d55eed484e85d11",
+  "license": "MIT",
+  "license_file": "third_party/bitcraze_crazyflie/LICENSE",
+  "converter": "PySide6 balsam (pyside6-balsam.exe, unmodified STL->QtQuick3D .mesh)",
+  "coordinate_transform_in_scene": {
+    "upstream_units": "meters, Z-up",
+    "scene_units": "millimeters (1 Qt unit = 1 mm), Y-up",
+    "root_scale": [
+      1000.0,
+      1000.0,
+      1000.0
+    ],
+    "root_euler_rotation_deg": [
+      -90.0,
+      0.0,
+      0.0
+    ],
+    "root_vertical_offset_mm": -15.0,
+    "propeller_instance_positions_m": [
+      {
+        "id": "prop_fr",
+        "mesh": "ccw_prop.mesh",
+        "pos_m": [
+          0.031,
+          0.031,
+          0.022
+        ]
+      },
+      {
+        "id": "prop_fl",
+        "mesh": "cw_prop.mesh",
+        "pos_m": [
+          -0.031,
+          0.031,
+          0.022
+        ]
+      },
+      {
+        "id": "prop_rl",
+        "mesh": "ccw_prop.mesh",
+        "pos_m": [
+          -0.031,
+          -0.031,
+          0.022
+        ]
+      },
+      {
+        "id": "prop_rr",
+        "mesh": "cw_prop.mesh",
+        "pos_m": [
+          0.031,
+          -0.031,
+          0.022
+        ]
+      }
+    ]
+  },
+  "assets": [
+    {
+      "mesh_file": "meshes/2_pinheaders.mesh",
+      "mesh_bytes": 16116,
+      "mesh_sha256": "7be8ca4716926831751415fdcc8f34af6dbfac0665dd4bded31f4719973586a5",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/2_pinheaders.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/2_pinheaders.stl",
+      "source_sha256": "17a06c057414c6e0cdade2669fd7a07dcb6d2c3d9d4b4598767f830764b06a9b",
+      "triangles": 264,
+      "bounds_m": {
+        "x": [
+          -0.01,
+          0.01
+        ],
+        "y": [
+          -0.012,
+          0.012
+        ],
+        "z": [
+          0.010457,
+          0.028457
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/4_motormounts.mesh",
+      "mesh_bytes": 90420,
+      "mesh_sha256": "695fd3e165f515dfeb362131a35f18d87fd966f68f697d63b558977fc3ea2b0b",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/4_motormounts.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/4_motormounts.stl",
+      "source_sha256": "a243c7638e8b9e56ed8ae179c32ca1b6e100ce87d4e14cdd1d594e936645b2ef",
+      "triangles": 1904,
+      "bounds_m": {
+        "x": [
+          -0.038207,
+          0.038207
+        ],
+        "y": [
+          -0.038208,
+          0.038208
+        ],
+        "z": [
+          0.00128,
+          0.01832
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/4_motors.mesh",
+      "mesh_bytes": 12420,
+      "mesh_sha256": "036dc01240cf6b9a1ebe2d9d45ca03c4a57d7e28fabd41dffadd51360271dbe9",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/4_motors.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/4_motors.stl",
+      "source_sha256": "a72eaf4fb2c39742b2b33d6debf315dd9c1567f40f40c62f929ad525c8efde92",
+      "triangles": 240,
+      "bounds_m": {
+        "x": [
+          -0.03423,
+          0.03423
+        ],
+        "y": [
+          -0.034098,
+          0.034098
+        ],
+        "z": [
+          0.00871,
+          0.01929
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/battery.mesh",
+      "mesh_bytes": 3108,
+      "mesh_sha256": "42fa00c047f24fe8714489979b0810f0bbc4fed0123eb71e1a7e3dce4db439c5",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/battery.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/battery.stl",
+      "source_sha256": "b960215858ad3e883b91126594edc2fff640aebce22533456437fba8ac48ed23",
+      "triangles": 44,
+      "bounds_m": {
+        "x": [
+          -0.014,
+          0.014
+        ],
+        "y": [
+          -0.009,
+          0.009
+        ],
+        "z": [
+          0.017541,
+          0.022459
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/battery_holder.mesh",
+      "mesh_bytes": 2148,
+      "mesh_sha256": "fd1a121998eafd3428999ec4b168f700d8db26a125af61b2b0012cbf468ddf93",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/battery_holder.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/battery_holder.stl",
+      "source_sha256": "9fa87c527be5738cd00fc889d997a953f7e70d250842512ea26d599fe4488ccb",
+      "triangles": 76,
+      "bounds_m": {
+        "x": [
+          -0.01,
+          0.01
+        ],
+        "y": [
+          -0.014,
+          0.014
+        ],
+        "z": [
+          0.0245,
+          0.0275
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/ccw_prop.mesh",
+      "mesh_bytes": 15180,
+      "mesh_sha256": "2205e052d21bf20598414327c0fb50d6bf7de6f12fc8f2c46443572271565e97",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/ccw_prop.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/ccw_prop.stl",
+      "source_sha256": "4e7b53f2405b6334b75b25caf4bbb650d25bc944b31175ad6f9dd15e22ba1576",
+      "triangles": 278,
+      "bounds_m": {
+        "x": [
+          -0.023365,
+          0.023601
+        ],
+        "y": [
+          -0.004229,
+          0.004439
+        ],
+        "z": [
+          -0.002,
+          0.002
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/cf_body.mesh",
+      "mesh_bytes": 15372,
+      "mesh_sha256": "192716c59ce3858c5b825a1f333f72dfb6f3af847413084a99eb8d3a6de1dba3",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/cf_body.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/cf_body.stl",
+      "source_sha256": "d3aef73f6cc8fdc0578b7d66390fb19f227f59ba473a9833100f704edaa93deb",
+      "triangles": 314,
+      "bounds_m": {
+        "x": [
+          -0.028885,
+          0.028885
+        ],
+        "y": [
+          -0.029467,
+          0.029467
+        ],
+        "z": [
+          0.013753,
+          0.018311
+        ]
+      }
+    },
+    {
+      "mesh_file": "meshes/cw_prop.mesh",
+      "mesh_bytes": 15180,
+      "mesh_sha256": "ecd713da0f7e9fb855ae5eef2ff6a743a5fdfa1f619e0e2c33f0b64d9dc52402",
+      "source_stl": "third_party/bitcraze_crazyflie/stl/cw_prop.stl",
+      "source_url": "https://github.com/bitcraze/crazyflie-simulation/blob/38388c9da728fa98a2f00f195d55eed484e85d11/meshes/stl_files/cw_prop.stl",
+      "source_sha256": "eb00cfb524c20d6387494ce8fbf6717654f5d2c99e0c0e1ff1fe2895c43a3099",
+      "triangles": 278,
+      "bounds_m": {
+        "x": [
+          -0.023483,
+          0.023483
+        ],
+        "y": [
+          -0.004546,
+          0.004123
+        ],
+        "z": [
+          -0.002,
+          0.002
+        ]
+      }
+    }
+  ]
+}
