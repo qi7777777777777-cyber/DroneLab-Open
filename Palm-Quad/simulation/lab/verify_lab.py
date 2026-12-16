@@ -17,6 +17,7 @@ Palm Quad Lab 综合自动化验收测试与真实界面截图采集脚本。
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import sys
 import tempfile
 import time
@@ -806,11 +807,20 @@ def check_gui_and_capture() -> list[tuple[str, bool, str]]:
     buf_bounded = len(win.engine.buffer) == win.engine.buffer.capacity == 12_000
     avg_ms_per_render = (elapsed_s / 60.0) * 1000.0  # 60 次完整曲线+画布重绘+15000步物理
     mem_growth_mb = (curr_mem - mem_before) / (1024 * 1024)
-    perf_ok = buf_bounded and (elapsed_s < 10.0) and (mem_growth_mb < 15.0)
+    # Shared CI runners render in software and vary widely in speed; they may set
+    # DRONELAB_PERF_SCALE (1 to 2) to widen only this wall-clock limit. Default 1 = 10 s.
+    try:
+        perf_scale = float(os.environ.get("DRONELAB_PERF_SCALE", "1"))
+    except ValueError:
+        perf_scale = 1.0
+    if not math.isfinite(perf_scale) or not 1.0 <= perf_scale <= 2.0:
+        perf_scale = 1.0
+    time_limit_s = 10.0 * perf_scale
+    perf_ok = buf_bounded and (elapsed_s < time_limit_s) and (mem_growth_mb < 15.0)
     results.append((
         "8. 长期连续运行有界缓存与流畅度检查",
         perf_ok,
-        f"15,000步+60次全量重绘耗时 {elapsed_s:.2f}s (均{avg_ms_per_render:.1f}ms/次), 缓存={len(win.engine.buffer)}/12000, 净增内存={mem_growth_mb:.2f} MB (峰值{peak_mem/1024/1024:.2f} MB)",
+        f"15,000步+60次全量重绘耗时 {elapsed_s:.2f}s/限{time_limit_s:g}s (均{avg_ms_per_render:.1f}ms/次), 缓存={len(win.engine.buffer)}/12000, 净增内存={mem_growth_mb:.2f} MB (峰值{peak_mem/1024/1024:.2f} MB)",
     ))
 
     # 正常关闭窗口并确认虚拟串口后台资源彻底释放
