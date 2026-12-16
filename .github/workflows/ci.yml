@@ -72,10 +72,10 @@ jobs:
         run: python -m pip install -r Palm-Quad/simulation/lab/requirements.txt
       - name: Core checks
         # Solver tests need local data that is not distributed; the 3D picking check needs a GPU.
-        # Windows runners took 5.2-10.3 s for verify_lab.py check 8 (limit 10 s); Ubuntu 5.1-7.1 s.
-        # Widen only that wall-clock limit, and only on Windows.
+        # With the same Python build, verify_lab.py check 8 took 5.0-10.4 s on both Ubuntu
+        # and Windows across seven runs (limit 10 s). Widen only that limit.
         env:
-          DRONELAB_PERF_SCALE: ${{ runner.os == 'Windows' && '1.5' || '1' }}
+          DRONELAB_PERF_SCALE: "1.5"
         run: python tools/run_checks.py
 
   flight:
