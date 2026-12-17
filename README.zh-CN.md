@@ -9,6 +9,8 @@
 
 DroneLab 是一组离线教学实验。在浏览器里驾驶四轴穿过门框，再拖动时间轴回放高度和航迹。到桌面实验室观察 PID 控制器怎样消除稳态偏差。另一个独立实验借农业场景演示载荷、预算和续航之间的取舍。
 
+**[在浏览器里直接试玩三维飞行实验室](https://qi7777777777777-cyber.github.io/DroneLab-Open/)**：桌面 Chrome 或 Edge，需支持 WebGL 2。页面加载后完全在本机运行，不向网络发送任何数据。
+
 - **浏览器实验无需安装。** 下载解压后直接打开 HTML 文件，不需要服务器、账号或网络。
 - **结果是仿真，不是实测。** 内置参数是教学假设，未经实物标定。部分桌面页面可以载入公开的螺旋桨测试数据或你自己的数据做对比。
 - **界面和教程为中文。** 英文文档覆盖安装、测试和贡献流程，欢迎帮忙翻译。
@@ -25,11 +27,11 @@ DroneLab 是一组离线教学实验。在浏览器里驾驶四轴穿过门框�
 
 ## 从这里开始
 
-[下载源码 ZIP](https://github.com/qi7777777777777-cyber/DroneLab-Open/archive/refs/heads/main.zip) 并解压整个目录。GitHub 的文件预览只能看源码，实验页面需要在本地打开。
+[下载源码 ZIP](https://github.com/qi7777777777777-cyber/DroneLab-Open/archive/refs/heads/main.zip) 并解压整个目录。GitHub 的文件预览只能看源码，实验页面要从解压后的目录打开。飞行实验室另有在线版。
 
 | 实验 | 本地入口 | 第一次尝试 |
 |---|---|---|
-| [三维飞行与回放](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html` | 桌面 Chrome 或 Edge，启用 WebGL 2。按 E 上升，W 前进，空格暂停，拖动时间轴回放。 |
+| [三维飞行与回放](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html`，或[在线打开](https://qi7777777777777-cyber.github.io/DroneLab-Open/) | 桌面 Chrome 或 Edge，启用 WebGL 2。按 E 上升，W 前进，空格暂停，拖动时间轴回放。 |
 | [农业场景估算](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | 选择「默认基准」，改变「试算有效载荷」，观察预计悬停时间。 |
 | [桌面控制实验室](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | [按下方步骤安装](#desktop)，打开「闭环实验」，对比扰动前后的响应。 |
 | [单轴 PID 实验](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | 先看[图解教程](Palm-Quad/simulation/single_axis/pid-tutorial.md)。要重新运行脚本，先[按下方步骤](#desktop)装好 Python 环境。 |

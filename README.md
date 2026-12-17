@@ -9,6 +9,8 @@
 
 DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in your browser, then scrub the timeline to replay its altitude and path. Open the desktop lab to see how a PID controller removes a steady-state error. A separate lab uses a farming scenario to show the trade-off between payload, budget and flight time.
 
+**[Try the 3D flight lab in your browser](https://qi7777777777777-cyber.github.io/DroneLab-Open/)**: desktop Chrome or Edge with WebGL 2. The interface is in Chinese; the controls are listed in the table below. Once loaded, it runs entirely in your browser and sends no data back.
+
 - **Nothing to install for the browser labs.** Download, unzip and open an HTML file. No server, no account, no network.
 - **Results are simulations, not measurements.** Built-in parameters are teaching assumptions and have not been calibrated against real hardware. Some desktop pages can load public propeller test tables or your own data for comparison.
 - **The interface and tutorials are in Chinese.** English docs cover setup, testing and contributing. Translations are welcome.
@@ -25,11 +27,11 @@ It is not flight-controller firmware and does not give guidance for real flights
 
 ## Quick start
 
-[Download the source ZIP](https://github.com/qi7777777777777-cyber/DroneLab-Open/archive/refs/heads/main.zip) and extract the whole folder. GitHub's file preview only shows source code. The pages must be opened locally.
+[Download the source ZIP](https://github.com/qi7777777777777-cyber/DroneLab-Open/archive/refs/heads/main.zip) and extract the whole folder. GitHub's file preview only shows source code, so open the pages from the extracted folder. The flight lab is also available online.
 
 | Lab | Open locally | Try this first |
 |---|---|---|
-| [3D flight and replay](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html` | Desktop Chrome or Edge with WebGL 2. Press E to climb, W to move forward, Space to pause, then drag the timeline. |
+| [3D flight and replay](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html`, or [online](https://qi7777777777777-cyber.github.io/DroneLab-Open/) | Desktop Chrome or Edge with WebGL 2. Press E to climb, W to move forward, Space to pause, then drag the timeline. |
 | [Farm cost estimator](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | Pick the default baseline (默认基准), change the test payload (试算有效载荷) and watch the estimated hover time. |
 | [Desktop control lab](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | Install it [as shown below](#desktop), open the closed-loop page (闭环实验) and compare the response before and after a disturbance. |
 | [Single-axis PID](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | Read the [illustrated tutorial](Palm-Quad/simulation/single_axis/pid-tutorial.md). To rerun the script, first install the Python environment [as shown below](#desktop). |

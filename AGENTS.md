@@ -71,6 +71,7 @@ Things to know:
 - `verify_parts_atlas_3d.py` needs a real GPU for 3D picking. It fails under `QT_QPA_PLATFORM=offscreen` and is not in CI. Run it locally when you change the 3D parts atlas.
 - Several `verify_*.py` scripts **overwrite the PNGs in `screenshots/`**, and `npm run build` rewrites `NOTICE.txt` with LF endings. Run `git status` after testing and restore files you did not mean to change (`git checkout -- <path>`).
 - If you change a bundled flight source (`app.js`, `physics.js`, `world.js`, `telemetry.js`, or the meshes it imports), rebuild and commit `flight.bundle.js` in the same commit. CI fails if the committed bundle does not match a fresh build. `style.css` is loaded separately by `index.html` and does not need a rebuild.
+- [.github/workflows/pages.yml](.github/workflows/pages.yml) publishes the flight lab to GitHub Pages (https://qi7777777777777-cyber.github.io/DroneLab-Open/) when `index.html`, `style.css`, `flight.bundle.js`, `NOTICE.txt` or `LICENSE` changes on `main`. It copies only those files and serves the committed bundle. Keep the page free of network requests: its Content-Security-Policy sets `connect-src 'none'`. If you add a file that `index.html` loads, add it to both the copy step and `on.push.paths`.
 - The lab code comes from the private upstream. Prefer fixing tests and tooling over large rewrites of lab modules, and flag lab-code changes in the PR so the maintainer can port them.
 - `.gitignore` ignores `*.csv` except synthetic data and `single_axis/results`. Do not commit flight recordings.
 
