@@ -36,6 +36,8 @@ It is not flight-controller firmware and does not give guidance for real flights
 
 ## What you can learn
 
+[Palm Quad roadmap](Palm-Quad/ROADMAP.md) (Chinese) covers the wider project’s plans for natural-language commands, simulation previews and flight review. The public labs remain offline.
+
 | Topic | Where |
 |---|---|
 | Hover, braking distance and heading in 3D | Flight lab, with a CSV export of every run |
