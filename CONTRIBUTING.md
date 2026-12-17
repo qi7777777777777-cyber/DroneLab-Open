@@ -53,7 +53,7 @@ Notes:
 1. Fork the repository and create a branch from `main`.
 2. Keep each pull request focused on one change.
 3. Add or update tests for behavior changes. Physics and control changes need a check that would fail without your change.
-4. Update the module README for user-visible changes. If you change `README.md`, update `README.zh-CN.md` too, or say in the PR that a translation is still needed.
+4. Update the module README for user-visible changes. If you change `README.md`, update `README.zh-CN.md` too, or say in the PR that a translation is still needed. If you add, rename or remove interface text that [docs/ui-glossary.md](docs/ui-glossary.md) lists, update the glossary in the same PR.
 5. Fill in the pull request template.
 
 Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(flight): stop drift after landing` or `docs: translate the PID tutorial`.
@@ -86,7 +86,7 @@ AI coding assistants should read [AGENTS.md](AGENTS.md).
 
 **提交前**：按[上方命令](#development-setup)运行隐私扫描、`tools/run_checks.py` 和飞行模块测试，全部通过后再提 PR。`run_checks.py` 会跳过 8 个需要求解器数据的测试（数据不随仓库分发），CI 也一样；如果你改了这些测试覆盖的代码，请在 PR 里说明。部分 `verify_*.py` 会重新生成截图，构建会改写 `NOTICE.txt` 的换行符，请用 `git status` 检查，不要提交无关改动。改了参与打包的飞行模块源码（`app.js`、`physics.js`、`world.js`、`telemetry.js`）时，要一起提交重新构建的 `flight.bundle.js`；`style.css` 单独加载，不需要重建。
 
-**PR 要求**：一个 PR 只做一件事；行为变化要配测试；界面可见的改动要更新对应说明；改了 `README.md` 也要同步 `README.zh-CN.md`，或在 PR 里注明还缺翻译。提交信息使用 Conventional Commits 格式。
+**PR 要求**：一个 PR 只做一件事；行为变化要配测试；界面可见的改动要更新对应说明；改了 `README.md` 也要同步 `README.zh-CN.md`，或在 PR 里注明还缺翻译；增删或改名了[界面术语对照表](docs/ui-glossary.md)里收录的界面文字，要在同一个 PR 里更新对照表。提交信息使用 Conventional Commits 格式。
 
 **第三方代码和素材**：新增依赖或素材的许可必须与 MIT 兼容，并在旁边记录来源、版本和许可，参考现有的 [Bitcraze 网格来源记录](Palm-Quad/simulation/lab/assets/parts_3d/README.md)。不接收 GPL 代码。
 

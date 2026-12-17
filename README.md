@@ -13,7 +13,7 @@ DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in yo
 
 - **Nothing to install for the browser labs.** Download, unzip and open an HTML file. No server, no account, no network.
 - **Results are simulations, not measurements.** Built-in parameters are teaching assumptions and have not been calibrated against real hardware. Some desktop pages can load public propeller test tables or your own data for comparison.
-- **The interface and tutorials are in Chinese.** English docs cover setup, testing and contributing. Translations are welcome.
+- **The interface and tutorials are in Chinese.** English docs cover setup, testing and contributing, and the [UI glossary](docs/ui-glossary.md) translates the buttons, panels and readouts of each lab. Translations are welcome.
 
 ![Flight lab recording: take off from the pad, fly through gate G1 and turn, then drag the timeline back to replay the climb](docs/flight-demo.gif)
 

@@ -43,6 +43,7 @@ Use Python 3.13 and Node.js 24. CI ([.github/workflows/ci.yml](.github/workflows
 # Privacy (repository root)
 python tools/privacy_scan.py --range origin/main..HEAD
 python tools/test_privacy_scan.py        # after changing the scanner; add a test for every new rule
+python tools/check_glossary.py           # every docs/ui-glossary.md term must still appear in the lab source
 
 # Python environment (once)
 python3.13 -m venv Palm-Quad/.venv                    # Windows: py -3.13 -m venv Palm-Quad\.venv
@@ -113,6 +114,7 @@ Only the maintainer decides when to publish a release. When asked, draft release
 
 - Docs are plain and specific: state what something does and how to run it.
 - Top-level docs stay bilingual. Keep `README.md` and `README.zh-CN.md` in sync. Module docs may stay Chinese-only.
+- [docs/ui-glossary.md](docs/ui-glossary.md) maps interface text to English. Its first column must stay a verbatim substring of the lab source; `tools/check_glossary.py` checks this in CI. When a change adds, renames or removes listed interface text, update the glossary in the same commit.
 - Keep code style consistent with the surrounding file. There is no formatter configuration, so do not reformat unrelated code.
 - Use relative links inside the repository.
 

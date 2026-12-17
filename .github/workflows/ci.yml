@@ -32,6 +32,8 @@ jobs:
           python-version: "3.10"
       - name: Scanner regression tests (Python 3.10)
         run: python tools/test_privacy_scan.py
+      - name: UI glossary terms match the interface source
+        run: python tools/check_glossary.py
       - name: Scan files and new commits
         # Output lists file, line and category only, never the matched value.
         env:
