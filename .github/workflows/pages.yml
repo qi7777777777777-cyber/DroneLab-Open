@@ -1,0 +1,56 @@
+name: Pages
+
+# Publishes the browser flight lab as a static page. It serves the committed
+# flight.bundle.js, which the CI workflow rebuilds and checks on every push.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Palm-Quad/simulation/flight/index.html"
+      - "Palm-Quad/simulation/flight/style.css"
+      - "Palm-Quad/simulation/flight/flight.bundle.js"
+      - "Palm-Quad/simulation/flight/NOTICE.txt"
+      - "LICENSE"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Assemble site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Copy the flight lab files
+        run: |
+          src=Palm-Quad/simulation/flight
+          mkdir _site
+          cp "$src/index.html" "$src/style.css" "$src/flight.bundle.js" "$src/NOTICE.txt" _site/
+          cp LICENSE _site/LICENSE.txt
+          touch _site/.nojekyll
+          ls -l _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
