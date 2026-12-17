@@ -15,7 +15,9 @@ DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in yo
 - **Results are simulations, not measurements.** Built-in parameters are teaching assumptions and have not been calibrated against real hardware. Some desktop pages can load public propeller test tables or your own data for comparison.
 - **The interface and tutorials are in Chinese.** English docs cover setup, testing and contributing. Translations are welcome.
 
-![Simulated on-board view of the flight lab](Palm-Quad/simulation/flight/preview.jpg)
+![Flight lab recording: take off from the pad, fly through gate G1 and turn, then drag the timeline back to replay the climb](docs/flight-demo.gif)
+
+*Real-time, uncut recording of a scripted flight in the online lab, ending with a timeline replay. The panel on the right shows the 2D path, telemetry and altitude plot. All visuals are simulated.*
 
 ## Who it is for
 
