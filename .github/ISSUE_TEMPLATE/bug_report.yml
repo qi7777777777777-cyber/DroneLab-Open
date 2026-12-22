@@ -1,5 +1,5 @@
 name: Bug report / 问题报告
-description: Something in a lab does not work as described. / 实验的表现与说明不符。
+description: Report a course error or lab problem. / 报告课程错误或实验问题。
 labels: [bug]
 body:
   - type: markdown
@@ -10,10 +10,10 @@ body:
   - type: dropdown
     id: module
     attributes:
-      label: Lab / 实验
+      label: Area / 涉及范围
       options:
         - 3D flight and replay / 三维飞行与回放
-        - Farm cost estimator / 农业场景估算
+        - Course / 课程
         - Desktop control lab / 桌面控制实验室
         - Single-axis PID / 单轴 PID
         - Docs or other / 文档或其他
@@ -22,7 +22,7 @@ body:
   - type: textarea
     id: steps
     attributes:
-      label: Steps to reproduce / 复现步骤
+      label: Lesson and passage or steps to reproduce / 课次与原文或复现步骤
       placeholder: |
         1. Open Palm-Quad/simulation/flight/index.html
         2. Press E for one second
@@ -39,7 +39,7 @@ body:
     id: environment
     attributes:
       label: Environment / 环境
-      description: OS, browser or Python version, GPU if relevant. / 操作系统、浏览器或 Python 版本，必要时写显卡。
+      description: For text issues enter N/A. 纯文字问题填 N/A。OS, browser or Python version, GPU if relevant. / 操作系统、浏览器或 Python 版本，必要时写显卡。
       placeholder: Windows 11, Chrome 131 / Python 3.13.1
     validations:
       required: true

@@ -4,12 +4,12 @@ Instructions for AI coding agents (Claude Code, Codex, Gemini, Copilot and other
 
 ## 1. What this repository is
 
-DroneLab-Open is a set of offline teaching labs for small-drone control. It contains no flight firmware. Built-in parameters are teaching assumptions and results are simulations. Some desktop pages can load public propeller test data or user data for comparison.
+DroneLab-Open is a beginner course on building a palm-sized quadcopter with AI assistance. Start in [course/](course/README.md). Lessons 0–2 cover safety, source checking and simulation. Lessons 3–8 are plans pending hardware verification. Offline labs support the lessons.
 
 | Module | Path | Stack | Entry point |
 |---|---|---|---|
 | 3D flight and replay | `Palm-Quad/simulation/flight/` | Plain ES modules, Three.js 0.180, cannon-es 0.20, bundled by esbuild into `flight.bundle.js` | `index.html` |
-| Farm cost estimator | `AgriDrone/lab/` | One self-contained HTML file | `index.html` |
+| Course and build logs | `course/` | Markdown | `README.md` |
 | Desktop control lab | `Palm-Quad/simulation/lab/` | Python 3.13, PySide6, pyqtgraph, numpy | `main.py` via `Palm-Quad/launch_palm_quad_lab.bat` |
 | Single-axis PID | `Palm-Quad/simulation/single_axis/` | Python, numpy, matplotlib | `simulate.py`, `verify.py` |
 | Synthetic attitude data | `Palm-Quad/attitude_bench/` | Python | `tools/attitude_csv.py` |
@@ -18,10 +18,9 @@ The UI text and tutorials are written in Chinese. The top-level docs come in Eng
 
 ### How the project is maintained
 
-- The maintainer develops in a **private upstream repository**. This public repository is a **one-way, de-identified release** of it.
-- External issues and pull requests are welcome here. After review, the maintainer ports valuable changes back to the private upstream by hand.
-- Nothing syncs automatically between the two. Never add a workflow, script or bot that copies files from, or pushes to, another repository.
-- You will never see the private upstream. Do not guess at its contents, mention internal process, or ask contributors about it.
+- Maintain the course independently in this public repository. Review issues and pull requests here.
+- Keep changes local until authorized. Never push automatically or set up cross-repository sync.
+- Keep both homepages and the course map aligned with the evidence in the build logs.
 
 ## 2. Hard rules
 
@@ -31,7 +30,7 @@ These rules apply to every change, comment and commit.
 2. **Commit identity.** Maintainer commits use the GitHub noreply address of the maintainer account (`<id>+<login>@users.noreply.github.com`). Check `git config user.email` before committing.
 3. **No history rewriting.** Never force-push, delete branches with unmerged work, rewrite published history, or delete tags.
 4. **Licensing.** Original code stays under MIT ([LICENSE](LICENSE)). Keep every third-party notice intact: [NOTICE.txt](Palm-Quad/simulation/flight/NOTICE.txt), [`assets/parts_3d/third_party/`](Palm-Quad/simulation/lab/assets/parts_3d/third_party/) and [provenance.json](Palm-Quad/simulation/lab/assets/parts_3d/provenance.json). New third-party code or assets must have an MIT-compatible license, a pinned version or commit, and a provenance entry. Do not add GPL code.
-5. **Simulation honesty.** Label results as simulated. Do not present parameters as calibrated, and do not write firmware, real flight procedures or agricultural spraying instructions.
+5. **Evidence and safety.** Label simulations and estimates. Never invent measurements, wiring, parts or flight results. Publish build, bench, tuning and safe flight instructions only after corresponding physical tests with documented hardware revisions, limits, stop conditions and redacted evidence. Bench results cannot establish flight readiness. Link to established external firmware projects such as ESP-Drone. Do not bundle firmware or import GPL code.
 6. **No invented facts.** Do not invent user numbers, stars, downloads, testimonials, benchmarks, contributors or adoption claims in docs, release notes or replies.
 7. **Offline by design.** The browser labs must make no network request and must not request device permissions. `browser_check.mjs` fails if a page fetches `http(s)` URLs.
 
@@ -73,7 +72,7 @@ Things to know:
 - Several `verify_*.py` scripts **overwrite the PNGs in `screenshots/`**, and `npm run build` rewrites `NOTICE.txt` with LF endings. Run `git status` after testing and restore files you did not mean to change (`git checkout -- <path>`).
 - If you change a bundled flight source (`app.js`, `physics.js`, `world.js`, `telemetry.js`, or the meshes it imports), rebuild and commit `flight.bundle.js` in the same commit. CI fails if the committed bundle does not match a fresh build. `style.css` is loaded separately by `index.html` and does not need a rebuild.
 - [.github/workflows/pages.yml](.github/workflows/pages.yml) publishes the flight lab to GitHub Pages (https://qi7777777777777-cyber.github.io/DroneLab-Open/) when `index.html`, `style.css`, `flight.bundle.js`, `NOTICE.txt` or `LICENSE` changes on `main`. It copies only those files and serves the committed bundle. Keep the page free of network requests: its Content-Security-Policy sets `connect-src 'none'`. If you add a file that `index.html` loads, add it to both the copy step and `on.push.paths`.
-- The lab code comes from the private upstream. Prefer fixing tests and tooling over large rewrites of lab modules, and flag lab-code changes in the PR so the maintainer can port them.
+- Preserve the offline labs and their entry points. Explain lab behavior changes and include regression checks.
 - `.gitignore` ignores `*.csv` except synthetic data and `single_axis/results`. Do not commit flight recordings.
 
 Never claim a check passed unless you ran it and saw it pass. If you could not run something (no GPU, no Chrome), say so.
@@ -86,9 +85,9 @@ The tasks below are what "operating" this repository means. Unless the maintaine
 
 1. Read the issue and reproduce it when it is about behavior. Use the issue templates' fields: OS, browser or Python version, steps, expected and actual result.
 2. Reply in the language the reporter used.
-3. Apply labels: `bug`, `enhancement`, `documentation`, `question`, `translation`, plus a module label when one fits (`flight`, `desktop-lab`, `single-axis`, `agri`). Add `good first issue` only to small, well-described tasks.
+3. Apply labels: `bug`, `enhancement`, `documentation`, `question`, `translation`, plus a module label when one fits (`flight`, `desktop-lab`, `single-axis`, `course`). Add `good first issue` only to small, well-described tasks.
 4. If the report contains personal data (a path with a user name, a location, an e-mail), ask the reporter to edit it out. Tell the maintainer, who can hide the comment.
-5. Requests for firmware, real flight tuning or spraying operations are out of scope. Explain this politely, link to the README scope section and close the issue as not planned.
+5. For hardware questions, link to the relevant verified lesson or identify missing evidence. Keep untested procedures in the planning stage and refer firmware implementation questions to the external project.
 
 ### Review pull requests
 
@@ -100,7 +99,7 @@ Check, in this order:
 4. Licensing: any new dependency or asset has a compatible license and provenance.
 5. Docs: user-visible changes update the module README and, for top-level changes, both `README.md` and `README.zh-CN.md`.
 
-Prefer squash merges with a clear Conventional Commit title (`fix(flight): ...`, `docs: ...`). After a valuable external contribution is merged, open or update a tracking note for the maintainer so it can be ported to the private upstream. Do not port it yourself.
+Prefer squash merges with a clear Conventional Commit title (`fix(flight): ...`, `docs: ...`). Review course changes against their cited sources and distinguish bench from flight evidence.
 
 ### Dependencies
 

@@ -1,121 +1,57 @@
-# DroneLab
+# DroneLab-Open · Build a palm-sized quadcopter with AI help
 
-**English** · [简体中文](README.zh-CN.md)
+[中文](README.zh-CN.md) · [Course map](course/README.md) · [Build log](course/build-log/README.md) · [UI glossary](docs/ui-glossary.md)
 
-[![CI](https://github.com/qi7777777777777-cyber/DroneLab-Open/actions/workflows/ci.yml/badge.svg)](https://github.com/qi7777777777777-cyber/DroneLab-Open/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+When AI says a connection is safe, how can you tell? This open course for beginners teaches you to ask precise questions, spot invented details and check answers against manufacturer documents, simulations and eventually measurements. Lessons and lab controls are in Chinese.
 
-**Learn how a small drone is controlled by flying one in simulation and pausing to look at what happened.**
+**Start without buying parts.** Check a power claim in [Lesson 0](course/00-safety-and-ai-copilot.md), watch the quad slide after you release a key in [Lesson 1](course/01-how-quadcopter-flies.md), then measure overshoot in [Lesson 2](course/02-pid-intuition.md).
 
-DroneLab is a set of offline teaching labs. Fly a quadcopter through gates in your browser, then scrub the timeline to replay its altitude and path. Open the desktop lab to see how a PID controller removes a steady-state error. A separate lab uses a farming scenario to show the trade-off between payload, budget and flight time.
+> **Safety**　The course is under construction. No kit has been flight-verified. Check every hardware parameter against the manufacturer's datasheet for the exact revision and physical measurements. Disconnect power before rewiring, remove propellers for bench debugging and stop using damaged batteries. Never power up or fly based on AI advice or simulation settings alone. Check safety conditions and local rules yourself.
 
-**[Try the 3D flight lab in your browser](https://qi7777777777777-cyber.github.io/DroneLab-Open/)**: desktop Chrome or Edge with WebGL 2. The interface is in Chinese; the controls are listed in the table below. Once loaded, it runs entirely in your browser and sends no data back.
+## Course progress
 
-- **Nothing to install for the browser labs.** Download, unzip and open an HTML file. No server, no account, no network.
-- **Results are simulations, not measurements.** Built-in parameters are teaching assumptions and have not been calibrated against real hardware. Some desktop pages can load public propeller test tables or your own data for comparison.
-- **The interface and tutorials are in Chinese.** English docs cover setup, testing and contributing, and the [UI glossary](docs/ui-glossary.md) translates the buttons, panels and readouts of each lab. Translations are welcome.
-
-![Flight lab recording: take off from the pad, fly through gate G1 and turn, then drag the timeline back to replay the climb](docs/flight-demo.gif)
-
-*Real-time, uncut recording of a scripted flight in the online lab, ending with a timeline replay. The panel on the right shows the 2D path, telemetry and altitude plot. All visuals are simulated.*
-
-## Who it is for
-
-- Students learning feedback control who want to see P, I and D act on a moving object.
-- Hobbyists curious about how hover, braking and drift relate to the control loop.
-- Teachers who need a classroom demo that runs offline on ordinary laptops.
-
-It is not flight-controller firmware and does not give guidance for real flights or crop spraying.
-
-## Quick start
-
-[Download the source ZIP](https://github.com/qi7777777777777-cyber/DroneLab-Open/archive/refs/heads/main.zip) and extract the whole folder. GitHub's file preview only shows source code, so open the pages from the extracted folder. The flight lab is also available online.
-
-| Lab | Open locally | Try this first |
+| Lesson | Task | Verification |
 |---|---|---|
-| [3D flight and replay](Palm-Quad/simulation/flight/README.md) | `Palm-Quad/simulation/flight/index.html`, or [online](https://qi7777777777777-cyber.github.io/DroneLab-Open/) | Desktop Chrome or Edge with WebGL 2. Press E to climb, W to move forward, Space to pause, then drag the timeline. |
-| [Farm cost estimator](AgriDrone/lab/README.md) | `AgriDrone/lab/index.html` | Pick the default baseline (默认基准), change the test payload (试算有效载荷) and watch the estimated hover time. |
-| [Desktop control lab](Palm-Quad/simulation/lab/README.md) | `Palm-Quad/launch_palm_quad_lab.bat` | Install it [as shown below](#desktop), open the closed-loop page (闭环实验) and compare the response before and after a disturbance. |
-| [Single-axis PID](Palm-Quad/simulation/single_axis/README.md) | `Palm-Quad/simulation/single_axis/simulate.py` | Read the [illustrated tutorial](Palm-Quad/simulation/single_axis/pid-tutorial.md). To rerun the script, first install the Python environment [as shown below](#desktop). |
+| 0 | [Safety and checking AI answers](course/00-safety-and-ai-copilot.md) | Ready · safety and source review |
+| 1 | [How a quadcopter flies](course/01-how-quadcopter-flies.md) | Ready · simulation only |
+| 2 | [Reading PID response curves](course/02-pid-intuition.md) | Ready · simulation only |
+| 3 | [Parts selection and wiring checks](course/roadmap-03-to-08.md) | In progress · hardware verification pending |
+| 4 | [Controller and IMU power checks without propellers](course/roadmap-03-to-08.md) | In progress · hardware verification pending |
+| 5 | [Motor and emergency stop tests without propellers](course/roadmap-03-to-08.md) | In progress · hardware verification pending |
+| 6 | [Assembled system response without propellers](course/roadmap-03-to-08.md) | In progress · hardware verification pending |
+| 7 | [Tuning on a constrained or tethered rig](course/roadmap-03-to-08.md) | In progress · hardware verification pending |
+| 8 | [Low-altitude flight and review](course/roadmap-03-to-08.md) | In progress · hardware verification pending |
 
-## What you can learn
+## Lesson 1 · Try it without installing software
 
-[Palm Quad roadmap](Palm-Quad/ROADMAP.md) (Chinese) covers the wider project’s plans for natural-language commands, simulation previews and flight review. The public labs remain offline.
+In desktop Chrome or Edge, [open the 3D flight lab](https://qi7777777777777-cyber.github.io/DroneLab-Open/) or [download the source ZIP](https://github.com/qi7777777777777-cyber/DroneLab-Open/archive/refs/heads/main.zip), extract it and double-click [index.html](Palm-Quad/simulation/flight/index.html). Press E to climb, briefly press W and release, then press Space to pause and scrub the timeline.
 
-| Topic | Where |
-|---|---|
-| Hover, braking distance and heading in 3D | Flight lab, with a CSV export of every run |
-| P, PD and PID control | Single-axis PID experiments A–F |
-| Integral windup and anti-windup | Extra comparison in the single-axis script |
-| Closed-loop response to a disturbance | Desktop lab, closed-loop page |
-| Sensor noise and filtering | Desktop lab, sensor filter and visual IMU pages |
-| Rotor thrust, momentum theory and propeller data | Desktop lab, rotor and propeller pages |
-| Payload, battery, budget and flight time | Farm cost estimator |
+![Simulated flight and replay in Lesson 1](docs/flight-demo.gif)
+
+For Lesson 2, read the [single-axis PID tutorial](Palm-Quad/simulation/single_axis/pid-tutorial.md) alongside the [experiment plots](Palm-Quad/simulation/single_axis/results/).
 
 <a id="desktop"></a>
-## Desktop control lab (Windows, Python 3.13)
 
-Open PowerShell in the extracted repository root. The first install needs internet access.
+## Optional toolbox · PySide6 desktop control lab
 
-```powershell
-cd Palm-Quad
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r simulation/lab/requirements.txt
-.\launch_palm_quad_lab.bat
-```
+Install the [desktop lab](Palm-Quad/simulation/lab/README.md) to experiment with settings. Start at the repository root. After closing the window, run the last line for core checks.
 
-![Desktop control lab](Palm-Quad/simulation/lab/screenshots/01_main_1440x860_pid_bias.png)
-
-Windows is the tested desktop platform. On macOS or Linux, the following should work, but the GUI has not been checked there by hand:
-
-```bash
-cd Palm-Quad
-python3.13 -m venv .venv
-.venv/bin/python -m pip install -r simulation/lab/requirements.txt
-.venv/bin/python simulation/lab/main.py
-```
-
-The virtual serial port replays synthetic samples. Some advanced engineering pages can use a local solver, Julia or an external dataset. The basic labs do not need any of them.
-
-## Run the checks
-
-The same checks run in [GitHub Actions](.github/workflows/ci.yml) on pushes to `main` and on pull requests. From the repository root, using the virtual environment created above:
+Windows PowerShell
 
 ```powershell
+py -3.13 -m venv Palm-Quad/.venv
+.\Palm-Quad\.venv\Scripts\python.exe -m pip install -r Palm-Quad/simulation/lab/requirements.txt
+.\Palm-Quad\launch_palm_quad_lab.bat
 .\Palm-Quad\.venv\Scripts\python.exe tools/run_checks.py
 ```
 
-On macOS or Linux, use `Palm-Quad/.venv/bin/python` instead. The script runs the single-axis checks, the self-contained lab tests and the lab acceptance scripts. Eight further lab tests need solver data and executables (Julia, XFOIL, CalculiX, propeller and wind-tunnel files) that are not distributed with this repository. If you have them under `%LOCALAPPDATA%\DroneLab\solvers`, add `--with-solvers`.
+macOS / Linux (the desktop GUI has not been manually verified on either platform)
 
-Browser lab checks need Node.js 24. Run them in `Palm-Quad/simulation/flight`. Details are in the [flight lab README](Palm-Quad/simulation/flight/README.md).
-
-```powershell
-npm ci --ignore-scripts
-npm run build
-node test_physics.mjs
-npm test
+```bash
+python3.13 -m venv Palm-Quad/.venv
+Palm-Quad/.venv/bin/python -m pip install -r Palm-Quad/simulation/lab/requirements.txt
+Palm-Quad/.venv/bin/python Palm-Quad/simulation/lab/main.py
+Palm-Quad/.venv/bin/python tools/run_checks.py
 ```
 
-## Repository layout
-
-```text
-AgriDrone/lab/                     Farm cost estimator (single HTML file)
-Palm-Quad/simulation/flight/       3D browser flight lab (Three.js + cannon-es)
-Palm-Quad/simulation/lab/          PySide6 desktop control lab and its tests
-Palm-Quad/simulation/single_axis/  Single-axis PID model, experiments and results
-Palm-Quad/attitude_bench/          Synthetic attitude data and a CSV tool
-tools/run_checks.py                Python checks used by CI
-tools/privacy_scan.py              Pre-push check for personal data
-```
-
-## Contributing
-
-Bug reports, translations, new experiments and clearer explanations are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. Please report security issues privately as described in [SECURITY.md](SECURITY.md).
-
-When you report a problem, include your OS, browser or Python version, the steps to reproduce it and what you expected. Remove personal paths and any real location records first.
-
-If you use an AI coding assistant, point it to [AGENTS.md](AGENTS.md).
-
-## License
-
-Original project code is released under the [MIT License](LICENSE). Third-party code and models keep their own licenses. See the [Three.js and cannon-es notices](Palm-Quad/simulation/flight/NOTICE.txt) and the [Bitcraze mesh provenance](Palm-Quad/simulation/lab/assets/parts_3d/README.md).
+[Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md) · [MIT](LICENSE) · [Third-party notices](Palm-Quad/simulation/flight/NOTICE.txt)

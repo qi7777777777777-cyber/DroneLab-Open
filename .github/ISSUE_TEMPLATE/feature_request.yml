@@ -2,6 +2,18 @@ name: Feature or experiment idea / 功能或实验建议
 description: Suggest a new experiment, an explanation or an improvement. / 建议新实验、讲解或改进。
 labels: [enhancement]
 body:
+  - type: dropdown
+    id: module
+    attributes:
+      label: Area / 涉及范围
+      options:
+        - 3D flight and replay / 三维飞行与回放
+        - Course / 课程
+        - Desktop control lab / 桌面控制实验室
+        - Single-axis PID / 单轴 PID
+        - Docs or other / 文档或其他
+    validations:
+      required: true
   - type: textarea
     id: goal
     attributes:
@@ -12,7 +24,7 @@ body:
     id: idea
     attributes:
       label: Proposed change / 建议的做法
-      description: Which lab, what changes, how it would be tested. / 改哪个实验、怎么改、怎么测试。
+      description: Which lesson or lab, what changes, how it would be tested. / 改哪一课或哪个实验、怎么改、怎么测试。
     validations:
       required: true
   - type: textarea
@@ -25,5 +37,9 @@ body:
     attributes:
       label: Scope / 范围
       options:
-        - label: This is about simulation or teaching, not firmware or real flight / spraying operations. / 这是仿真或教学内容，不涉及固件或真实飞行、植保作业。
+        - label: I have not presented unverified wiring or flight procedures as instructions. / 未将未经验证的接线或试飞方案写成操作指引。
+          required: true
+        - label: Firmware is linked only. No GPL code is included. / 固件仅提供外链，不引入 GPL 代码。
+          required: true
+        - label: I removed personal information and location data. / 已移除个人隐私与位置数据。
           required: true
