@@ -52,55 +52,7 @@ Source: [`Palm-Quad/simulation/flight/index.html`](../Palm-Quad/simulation/fligh
 | 第一次试飞 | First flight | Title of the controls guide dialog |
 | 关闭 | Close | Button in the controls guide dialog |
 
-## 2. Farm Cost Estimator
-
-Source: [`AgriDrone/lab/index.html`](../AgriDrone/lab/index.html).
-
-| 中文（界面原文） | English | Where / notes |
-|---|---|---|
-| 整机经济性与悬停仿真实验室 | Whole-aircraft Economics & Hover Simulation Lab | Page title and top bar heading |
-| 默认基准 | Default baseline | Top bar preset button; default 1,950 CNY baseline allocation |
-| 770元大电池反例 | 770 CNY large-battery counterexample | Top bar preset button; over-budget 488.4 Wh battery hitting the power ceiling |
-| 半自制首批反贵 | Partial DIY: first unit costs more | Top bar preset button; 60% DIY triggers fixed first-unit tooling cost |
-| 电机毛坯压力 | Custom-motor cost pressure | Top bar preset button; raises propulsion cost with unchanged power limit |
-| 轻量化教学假设 | Lightweight teaching assumption | Top bar preset button; lighter frame and higher pack energy density |
-| 空载不达标反例 | Empty-load failure counterexample | Top bar preset button; heavy frame and small pack that miss target hover time at 0 kg payload |
-| 复位默认 | Reset to defaults | Top-right button; restores the default baseline preset |
-| 首台预算余额 | First-unit budget balance | Top KPI card 1; remaining budget or deficit against the budget cap |
-| 目标续航下理论载荷 | Theoretical payload at target endurance | Top KPI card 2 and comparison table; estimated maximum payload at target hover time |
-| 指定载荷下悬停时间 | Hover time at test payload | Top KPI card 3 (updates with the chosen test payload) |
-| 当前主瓶颈 | Current primary bottleneck | Top KPI card 4; active limiting factor (budget, power, energy, or battery mismatch) |
-| 预算与费用分配 | Budget & cost allocation | Left column card 1 heading |
-| 整机预算上限 | Total budget cap | Card 1 input (CNY) |
-| 动力成本（四套含桨） | Propulsion cost (4 motors + props) | Card 1 input (CNY) |
-| 电池价格（整包预算） | Battery price (pack budget) | Card 1 input (CNY) |
-| 机架材料/加工成本 | Frame material / machining cost | Card 1 input (CNY) |
-| 其余费用合计 | Other costs total | Card 1 input (CNY); flight controller, radio, charger, and reserve |
-| 可自制部分自制比例 | DIY share of eligible parts | Card 1 input (%); applies to frame and eligible flight-controller cost |
-| 电池与机架参数 | Battery & frame parameters | Left column card 2 heading |
-| 电池整包能量 | Battery pack energy | Card 2 input (Wh) |
-| 整包能量密度 | Pack energy density | Card 2 input (Wh/kg) |
-| 机架重量 | Frame mass | Card 2 input (kg) |
-| 续航目标与载荷试算 | Endurance target & payload test | Left column card 3 heading |
-| 目标悬停续航 | Target hover endurance | Card 3 input (min) |
-| 试算有效载荷 | Test payload | Card 3 input (kg); used to compute hover power and hover time |
-| 可改教学假设 | Editable teaching assumptions | Left column collapsible card 4 heading |
-| 展开调节 | Expand parameters | Toggle on card 4; switches to `收起参数` (Collapse parameters) when open |
-| 最大持续电功率上限 | Max continuous electrical power | Card 4 input (W); total continuous power ceiling |
-| 悬停推进功耗系数 k | Hover propulsion power factor k | Card 4 input (W/kg^1.5) |
-| 整机固定辅助功耗 | Fixed auxiliary power | Card 4 input (W); constant electronics draw |
-| 电池可用比例（DoD） | Usable battery ratio (DoD) | Card 4 input (%) |
-| 电池价格与容量关系 | Battery price vs. capacity | Right column card 1 heading |
-| 按电池预算同步 Wh | Sync Wh to battery budget | Button in battery card; sets pack Wh to what the battery budget buys |
-| 按整机余额上限试算电池 | Size battery to remaining budget | Button in battery card; allocates remaining total budget to the battery |
-| 交互式物理权衡曲线 | Interactive physical trade-off curves | Right column card 2 heading |
-| 载荷 — 悬停时间曲线 | Payload vs. hover time curve | Chart A title |
-| 整包 Wh — 目标续航理论载荷曲线 | Pack Wh vs. theoretical payload curve | Chart B title |
-| 整机首台费用结构分解 | First-unit cost breakdown | Right column card 3 heading |
-| 当前方案 vs 默认基准对比 | Current plan vs. default baseline | Right column card 4 comparison table heading |
-| 研究边界与非承诺声明 | Scope & non-commitment notice | Bottom footer heading; notes that figures are paper-model upper bounds only |
-
-## 3. Desktop Control Lab
+## 2. Desktop Control Lab
 
 Source: [`Palm-Quad/simulation/lab/main_window.py`](../Palm-Quad/simulation/lab/main_window.py), [`simulation_engine.py`](../Palm-Quad/simulation/lab/simulation_engine.py), [`closed_loop_lab.py`](../Palm-Quad/simulation/lab/closed_loop_lab.py), [`widgets/control_panel.py`](../Palm-Quad/simulation/lab/widgets/control_panel.py), and [`widgets/closed_loop_page.py`](../Palm-Quad/simulation/lab/widgets/closed_loop_page.py).
 

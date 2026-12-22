@@ -22,8 +22,7 @@ GLOSSARY = ROOT / "docs" / "ui-glossary.md"
 # Section heading prefix -> source files whose text the terms must appear in.
 SOURCES = {
     "1.": ["Palm-Quad/simulation/flight/index.html", "Palm-Quad/simulation/flight/*.js"],
-    "2.": ["AgriDrone/lab/index.html"],
-    "3.": ["Palm-Quad/simulation/lab/**/*.py"],
+    "2.": ["Palm-Quad/simulation/lab/**/*.py"],
 }
 # Generated, test and verification files are not interface source.
 EXCLUDE = re.compile(r"(^|/)(flight\.bundle\.js|bundle\.mjs|test_[^/]*|verify[^/]*|browser_check\.mjs)$")

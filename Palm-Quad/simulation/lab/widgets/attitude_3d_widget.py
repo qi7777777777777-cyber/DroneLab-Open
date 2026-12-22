@@ -1,7 +1,7 @@
 """
 Palm Quad Lab — V0.4 三维姿态可视化控件（纯软件 NumPy + QPainter 三维投影）。
 
-坐标系严格对齐 ``hardware/firmware-interface.md`` 的航空 FRD（前-右-下）右手系：
+坐标系采用航空 FRD（前-右-下）右手系：
 - ``+X_body``：机头（前，Forward）
 - ``+Y_body``：机身右侧（右，Right）
 - ``+Z_body``：垂直机身向下（下，Down）
